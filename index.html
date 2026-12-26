@@ -114,7 +114,7 @@
   const params = new URLSearchParams(location.search);
   const dbgEl = document.createElement('div');
   dbgEl.id = 'dbg';
-  dbgEl.style.cssText = 'position:absolute;bottom:0;left:0;z-index:99;font:12px monospace;color:#0f0;background:#000a;max-width:100%;display:' + ((params.has('test') || params.has('one')) ? 'block' : 'none');
+  dbgEl.style.cssText = 'position:absolute;bottom:0;left:0;z-index:99;font:12px monospace;color:#0f0;background:#000a;max-width:100%;display:' + (params.has('dbg') ? 'block' : 'none');
   document.body.appendChild(dbgEl);
   window.__DBG = dbgEl;
   const source = params.has('demo')
