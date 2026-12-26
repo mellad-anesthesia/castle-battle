@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>معركة القلعة — تاريخ ببساطة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <canvas id="game" width="1080" height="1920"></canvas>
+
+    <!-- ============ الشريط العلوي ============ -->
+    <header id="hud">
+      <div class="team team-1">
+        <div class="team-top">
+          <span class="team-name">الفريق 1</span>
+          <span class="team-coins" id="coins1">0</span>
+        </div>
+        <div class="hpbar"><i id="hp1"></i></div>
+      </div>
+
+      <div class="clock">
+        <div class="clock-time" id="clock">--:--</div>
+        <div class="clock-label" id="phaseLabel">بانتظار البدء</div>
+      </div>
+
+      <div class="team team-2">
+        <div class="team-top">
+          <span class="team-coins" id="coins2">0</span>
+          <span class="team-name">الفريق 2</span>
+        </div>
+        <div class="hpbar"><i id="hp2"></i></div>
+      </div>
+    </header>
+
+    <!-- ============ تعليمات الانضمام ============ -->
+    <div id="joinHints">
+      <div class="hint hint-1"><b>اكتب رقم 1</b><span>للفريق الأخضر</span></div>
+      <div class="hint hint-2"><b>اكتب رقم 2</b><span>للفريق الأحمر</span></div>
+    </div>
+
+    <!-- ============ أزرار الهدايا (يمين) ============ -->
+    <aside id="giftBar" aria-label="الهدايا"></aside>
+
+    <!-- ============ سجل الأحداث ============ -->
+    <div id="feed"></div>
+
+    <!-- ============ شاشة النتيجة ============ -->
+    <div id="result" class="hidden">
+      <div class="result-card">
+        <div class="result-kicker">انتهت الجولة</div>
+        <div class="result-title" id="resultTitle">الفريق 1 فاز</div>
+        <div class="result-sub" id="resultSub"></div>
+        <div class="result-cols">
+          <div class="result-col col-1">
+            <div class="col-head">الفريق 1</div>
+            <div class="col-top" id="top1">—</div>
+            <div class="col-coins" id="topCoins1">0</div>
+          </div>
+          <div class="result-col col-2">
+            <div class="col-head">الفريق 2</div>
+            <div class="col-top" id="top2">—</div>
+            <div class="col-coins" id="topCoins2">0</div>
+          </div>
+        </div>
+        <div class="result-next">الجولة القادمة بعد <b id="nextIn">10</b> ثانية</div>
+      </div>
+    </div>
+
+    <!-- ============ أكبر الداعمين ============ -->
+    <div id="supporters">
+      <div class="sup t1">
+        <span class="crown">👑</span>
+        <span class="who"><span class="nm" id="sup1">—</span><span class="cn" id="supC1">0 🪙</span></span>
+        <span class="lbl">أكبر داعم — فريق 1</span>
+      </div>
+      <div class="sup t2">
+        <span class="crown">👑</span>
+        <span class="who"><span class="nm" id="sup2">—</span><span class="cn" id="supC2">0 🪙</span></span>
+        <span class="lbl">أكبر داعم — فريق 2</span>
+      </div>
+    </div>
+
+    <!-- ============ الشريط السفلي ============ -->
+    <footer id="bottomBar">
+      <span class="brand">@tarikh_bibasat1</span>
+      <span class="game-title">معركة القلعة</span>
+      <a class="panel-link" id="panelLink" href="panel.html" target="_blank" rel="noopener">لوحة التحكم</a>
+    </footer>
+
+    <button id="soundBtn" title="الصوت">🔊</button>
+  </div>
+</div>
+
+<script src="live-source.js"></script>
+<script src="game.js"></script>
+<script>
+  /* ------------------------------------------------------------------
+     نقطة توصيل مصدر الأحداث (Live Source)
+     ------------------------------------------------------------------
+     في هذا الإصدار اللعبة تسمع الأحداث من لوحة التحكم (PanelSource).
+     لاحقاً، عند ربط تيك توك، يكفي استبدال السطر التالي بمصدر جديد:
+
+        Battle.attachSource(new TikTokSource({ room: 'tarikh_bibasat1' }));
+
+     المصدر الجديد يجب أن يمدّ LiveSource ويعطي: انضمام مشاهد، هدية، تعليق.
+     التفاصيل في live-source.js و README.md.
+  ------------------------------------------------------------------ */
+  const params = new URLSearchParams(location.search);
+  const dbgEl = document.createElement('div');
+  dbgEl.id = 'dbg';
+  dbgEl.style.cssText = 'position:absolute;bottom:0;left:0;z-index:99;font:12px monospace;color:#0f0;background:#000a;max-width:100%';
+  document.body.appendChild(dbgEl);
+  window.__DBG = dbgEl;
+  const source = params.has('demo')
+    ? new TarikhLive.DemoSource({ fast: params.get('demo') === 'fast' })
+    : new TarikhLive.PanelSource();
+
+  Battle.attachSource(source);
+
+  // تشغيل عرض تجريبي تلقائي عند ?demo=1
+  if (params.has('demo')) {
+    Battle.startRound(params.has('dur') ? Number(params.get('dur')) : 120);
+  }
+  if (params.has('one')) {
+    const r = Battle.debugOne(Number(params.get('one')), params.get('type') || 'infantry', 8);
+    window.__DBG.textContent = 'ONE ' + JSON.stringify(r) + ' hp1=' + Math.round(Battle.getState().teams[1].hp) + ' hp2=' + Math.round(Battle.getState().teams[2].hp);
+  }
+  // وضع اختبار سريع: ?test=1 (جولة جارية مع جيوش جاهزة) و ?test=2 (+ تقدّم زمني)
+  if (params.has('test')) {
+    Battle.debug();
+    if (params.get('test') === '2') Battle.fastForward(Number(params.get('ff') || 60));
+  }
+</script>
+</body>
+</html>
