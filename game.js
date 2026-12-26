@@ -1437,6 +1437,12 @@
     gift: (user, giftId, team, coins) => handleGift({ user, giftId, team, coins }),
     setSpeed: (s) => { state.speed = clamp(Number(s) || 1, 0.5, 8); },
     setMapping: (m) => { state.mapping = m; saveMapping(m); renderGiftBar(); },
+    debugResult() {
+      this.debug();
+      this.fastForward(28);
+      state.teams[2].hp = 0;
+      endRound('castle');
+    },
     fastForward(sec) {
       const dt = 1 / 30;
       for (let i = 0; i < sec * 30; i++) { state.time += dt; step(dt); }
