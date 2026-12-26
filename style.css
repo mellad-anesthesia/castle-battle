@@ -1,0 +1,178 @@
+/* ==========================================================================
+   معركة القلعة — أنماط الشاشة (1080×1920)
+   ========================================================================== */
+:root{
+  --s: 1;
+  --green:#2fb85a;
+  --green-d:#12602c;
+  --red:#e2453b;
+  --red-d:#7d1712;
+  --gold:#ffd479;
+  --ink:#0d1117;
+  --panel:rgba(10,16,24,.62);
+  --font:'Cairo','Segoe UI','Tahoma',system-ui,sans-serif;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:#05080d;overflow:hidden;font-family:var(--font)}
+
+#viewport{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 0%,#12202f,#05080d 70%)}
+
+#stage{
+  position:absolute;left:50%;top:50%;
+  width:1080px;height:1920px;
+  transform:translate(-50%,-50%) scale(var(--s));
+  transform-origin:center center;
+  overflow:hidden;
+  background:#0a1220;
+  box-shadow:0 0 80px rgba(0,0,0,.8);
+}
+
+#game{position:absolute;inset:0;width:1080px;height:1920px;display:block}
+
+/* ---------------- الشريط العلوي ---------------- */
+#hud{
+  position:absolute;top:0;left:0;right:0;height:168px;direction:ltr;
+  display:flex;align-items:center;gap:14px;
+  padding:22px 24px 0;
+  background:linear-gradient(180deg,rgba(4,8,14,.86),rgba(4,8,14,.35) 70%,transparent);
+}
+
+.team{flex:1;min-width:0;direction:rtl}
+.team-top{display:flex;align-items:baseline;gap:12px;justify-content:space-between}
+.team-name{font-weight:900;font-size:30px;letter-spacing:.3px}
+.team-coins{font-weight:900;font-size:40px;font-variant-numeric:tabular-nums;direction:ltr}
+.team-1 .team-name{color:#a9f3c0}
+.team-1 .team-coins{color:#d9ffe5}
+.team-2 .team-top{flex-direction:row-reverse}
+.team-2 .team-name{color:#ffc0b8}
+.team-2 .team-coins{color:#ffe0db}
+
+.hpbar{margin-top:10px;height:16px;border-radius:10px;background:rgba(0,0,0,.55);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);overflow:hidden}
+.hpbar i{display:block;height:100%;width:100%;border-radius:10px;transition:width .25s ease}
+.team-1 .hpbar i{background:linear-gradient(180deg,#7bf29d,#1d9b45)}
+.team-2 .hpbar i{background:linear-gradient(180deg,#ff9d8f,#c22c22)}
+.team-2 .hpbar i{margin-inline-start:auto}
+.team-2 .hpbar{display:flex;justify-content:flex-end}
+
+.clock{width:210px;text-align:center;flex:0 0 auto}
+.clock-time{font-size:66px;font-weight:900;color:#fff;line-height:1;
+  text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 26px rgba(255,212,121,.35);font-variant-numeric:tabular-nums}
+.clock-label{margin-top:6px;font-size:19px;font-weight:700;color:#ffd479;opacity:.9}
+
+/* ---------------- تعليمات الانضمام ---------------- */
+#joinHints{position:absolute;top:186px;left:0;right:0;display:flex;direction:ltr;justify-content:space-between;padding:0 30px;pointer-events:none}
+.hint{display:flex;flex-direction:column;align-items:center;gap:2px;direction:rtl;padding:10px 22px;border-radius:18px;
+  background:rgba(6,12,18,.6);border:2px solid rgba(255,255,255,.16);backdrop-filter:blur(4px)}
+.hint b{font-size:28px;font-weight:900;letter-spacing:.5px}
+.hint span{font-size:17px;opacity:.75;font-weight:600}
+.hint-1 b{color:#9df0b6}
+.hint-2 b{color:#ffb1a7}
+.hint-1{border-color:rgba(47,184,90,.55);box-shadow:0 0 22px rgba(47,184,90,.18)}
+.hint-2{border-color:rgba(226,69,59,.55);box-shadow:0 0 22px rgba(226,69,59,.18)}
+
+/* ---------------- أزرار الهدايا ---------------- */
+#giftBar{
+  position:absolute;top:436px;right:18px;width:224px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.gift-card{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(16,24,34,.9),rgba(8,12,18,.9));
+  border:2px solid rgba(255,212,121,.28);
+  box-shadow:0 8px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.gift-card .ico{font-size:26px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.gift-card .txt{display:flex;flex-direction:column;min-width:0;flex:1;text-align:right}
+.gift-card .nm{font-size:19px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gift-card .qt{font-size:14px;font-weight:700;color:#9fb3c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gift-card .price{font-size:13px;font-weight:900;color:#ffd479;background:rgba(255,212,121,.14);border:1px solid rgba(255,212,121,.3);padding:4px 7px;border-radius:9px;direction:ltr;white-space:nowrap;flex:0 0 auto}
+.gift-card.hot{border-color:rgba(255,212,121,.9);box-shadow:0 0 24px rgba(255,190,80,.35)}
+
+/* ---------------- سجل الأحداث ---------------- */
+#feed{position:absolute;top:300px;left:26px;width:430px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.feed-item{
+  font-size:20px;font-weight:700;color:#eaf2ff;background:rgba(6,12,18,.82);
+  text-shadow:0 2px 4px rgba(0,0,0,.6);
+  border-inline-start:4px solid #ffd479;border-radius:10px;padding:7px 12px;
+  animation:feedIn .35s ease both;
+}
+.feed-item.t1{border-inline-start-color:var(--green)}
+.feed-item.t2{border-inline-start-color:var(--red)}
+@keyframes feedIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+
+/* ---------------- شاشة النتيجة ---------------- */
+#result{
+  position:absolute;inset:0;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 40%,rgba(10,20,32,.72),rgba(3,6,10,.92));
+  backdrop-filter:blur(3px);z-index:20;
+  transition:opacity .4s ease;
+}
+#result.hidden{opacity:0;pointer-events:none}
+.result-card{
+  width:900px;padding:52px 46px 42px;border-radius:34px;text-align:center;
+  background:linear-gradient(180deg,rgba(20,28,40,.96),rgba(8,12,18,.98));
+  border:3px solid rgba(255,212,121,.4);
+  box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.result-kicker{font-size:24px;font-weight:800;color:#ffd479;letter-spacing:2px}
+.result-title{font-size:96px;font-weight:900;line-height:1.1;margin:6px 0 4px;
+  text-shadow:0 6px 0 rgba(0,0,0,.35)}
+.result-title.win1{color:#7ef0a2}
+.result-title.win2{color:#ff9a8f}
+.result-title.draw{color:#ffd479;font-size:74px}
+.result-sub{font-size:24px;font-weight:700;color:#b9c6d6;margin-bottom:26px}
+.result-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:8px 0 24px}
+.result-col{padding:20px 16px;border-radius:22px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1)}
+.result-col.col-1{border-color:rgba(47,184,90,.45)}
+.result-col.col-2{border-color:rgba(226,69,59,.45)}
+.col-head{font-size:22px;font-weight:800;opacity:.85}
+.col-1 .col-head{color:#8ee9a8}
+.col-2 .col-head{color:#ffa79c}
+.col-top{font-size:38px;font-weight:900;color:#fff;margin:6px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col-coins{font-size:24px;font-weight:800;color:#ffd479}
+.result-next{font-size:24px;font-weight:700;color:#9fb0c4}
+.result-next b{color:#fff;font-size:30px}
+
+/* ---------------- الشريط السفلي ---------------- */
+#bottomBar{
+  position:absolute;bottom:0;left:0;right:0;height:96px;
+  display:flex;align-items:center;gap:18px;padding:0 30px 14px;
+  background:linear-gradient(0deg,rgba(3,6,10,.9),transparent);
+}
+.brand{font-size:24px;font-weight:800;color:#ffd479;letter-spacing:.4px;direction:ltr;unicode-bidi:isolate}
+.game-title{font-size:22px;font-weight:700;color:#8ea0b4}
+.panel-link{
+  margin-inline-start:auto;font-size:20px;font-weight:800;color:#0d1117;text-decoration:none;
+  background:linear-gradient(180deg,#ffe3a3,#f0b53f);padding:10px 20px;border-radius:14px;
+  box-shadow:0 6px 14px rgba(0,0,0,.4);pointer-events:auto;
+}
+#soundBtn{
+  position:absolute;bottom:104px;left:26px;width:64px;height:64px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.18);background:rgba(8,12,18,.7);color:#fff;font-size:28px;
+  cursor:pointer;pointer-events:auto;
+}
+#soundBtn.muted{opacity:.45}
+
+.hidden{opacity:0;pointer-events:none}
+
+/* ---------------- شريط أكبر الداعمين ---------------- */
+#supporters{
+  position:absolute;bottom:104px;left:0;right:0;height:110px;direction:ltr;
+  display:flex;align-items:center;justify-content:center;gap:18px;padding:0 26px;
+}
+.sup{
+  flex:1;max-width:430px;direction:rtl;display:flex;align-items:center;gap:12px;
+  padding:12px 18px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(10,16,24,.88),rgba(6,10,16,.92));
+  border:2px solid rgba(255,255,255,.12);
+}
+.sup.t1{border-color:rgba(47,184,90,.5);box-shadow:0 0 22px rgba(47,184,90,.15)}
+.sup.t2{border-color:rgba(226,69,59,.5);box-shadow:0 0 22px rgba(226,69,59,.15)}
+.sup .crown{font-size:30px}
+.sup .who{display:flex;flex-direction:column;min-width:0}
+.sup .nm{font-size:22px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sup .cn{font-size:17px;font-weight:800;color:#ffd479;direction:ltr}
+.sup .lbl{font-size:15px;font-weight:800;opacity:.65;margin-inline-start:auto}
