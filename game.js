@@ -189,7 +189,7 @@
         cd: rand(0, def.cd),
         target: null,
         checkIn: rand(0, 0.3),
-        jitter: rand(-34, 26),
+        jitter: rand(-95, 45),
         owner: s0.owner || null,
         labelT: s0.owner ? 6.5 : 0,
         dying: 0,
