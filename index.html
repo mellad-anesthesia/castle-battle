@@ -128,6 +128,13 @@
   if (params.has('demo')) {
     Battle.startRound(params.has('dur') ? Number(params.get('dur')) : 120);
   }
+  if (params.has('strike')) {
+    // عرض تجريبي للضربات: ?strike=missile,jet&ff=1.2&team=1
+    if (params.has('units')) Battle.debug();
+    const kinds = params.get('strike') || 'missile';
+    Battle.debugStrike(kinds, Number(params.get('team') || 1), Number(params.get('ff') || 0));
+    if (params.has('pause')) Battle.freeze();
+  }
   if (params.has('one')) {
     const r = Battle.debugOne(Number(params.get('one')), params.get('type') || 'infantry', Number(params.get('n') || 8));
     window.__DBG.textContent = 'ONE ' + JSON.stringify(r) + ' hp1=' + Math.round(Battle.getState().teams[1].hp) + ' hp2=' + Math.round(Battle.getState().teams[2].hp);
