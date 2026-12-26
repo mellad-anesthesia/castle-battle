@@ -700,10 +700,10 @@
         }
         if (s.mush != null) {
           const k = clamp(s.mush / 2.8, 0, 1);
-          const sc = 0.45 + k * 1.35;
-          g.globalAlpha = k < 0.72 ? 1 : clamp(1 - (k - 0.72) / 0.28, 0, 1);
+          const sc = 0.4 + k * 0.95;
+          g.globalAlpha = k < 0.62 ? 1 : clamp(1 - (k - 0.62) / 0.38, 0, 1);
           const w = 400 * sc, h = 480 * sc;
-          g.drawImage(strikeSprites.mush, cx - w / 2, FIELD.castleBaseY - 40 - h, w, h);
+          g.drawImage(strikeSprites.mush, cx - w / 2, FIELD.castleBaseY - 120 - h, w, h);
           g.globalAlpha = 1;
         }
         continue;
