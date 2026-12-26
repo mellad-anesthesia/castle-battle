@@ -37,26 +37,92 @@
   /* ---------------------------------------------------------------------
      المصدر الافتراضي: لوحة التحكم
      --------------------------------------------------------------------- */
+  const CMD_KEY = 'tarikh-battle:cmd:v1';
+  const BEAT_KEY = 'tarikh-battle:beat:v1';
+  const SEEN_KEY = 'tarikh-battle:seen:v1';
+
   class PanelSource extends LiveSource {
     connect(api) {
       this.api = api;
-      try {
-        this.ch = new BroadcastChannel(CHANNEL);
-      } catch (err) {
-        console.warn('BroadcastChannel غير مدعوم', err);
-        return;
-      }
-      this.ch.onmessage = (ev) => {
-        const m = ev.data || {};
+      const self = this;
+
+      this.dispatch = function (m) {
+        if (!m || !m.t) return;
         if (m.t === 'join') api.join({ user: m.user, team: m.team });
         else if (m.t === 'gift') api.gift({ user: m.user, giftId: m.giftId, coins: m.coins, team: m.team });
         else if (m.t === 'control') api.control(m.cmd, m.payload || {});
       };
-      // أخبر اللوحة أن اللعبة جاهزة (لإرسال جدول الهدايا الحالي)
-      this.ch.postMessage({ t: 'hello' });
+
+      /* 1) القناة السريعة (إن كان المتصفح يدعمها) */
+      try {
+        this.ch = new BroadcastChannel(CHANNEL);
+        this.ch.onmessage = (ev) => {
+          const m = ev.data || {};
+          // منع التنفيذ المزدوج: الأمر قد يصل من القناة ومن الطابور معاً
+          if (m._seq) {
+            if (m._seq <= self.lastSeq) return;
+            self.lastSeq = m._seq;
+            try { localStorage.setItem(SEEN_KEY, String(self.lastSeq)); } catch (e) {}
+          }
+          self.dispatch(m);
+        };
+      } catch (err) {
+        this.ch = null;
+      }
+
+      /* 2) طابور الأوامر في localStorage — يغطي تبويباً في الخلفية أو متصفحاً
+            لا يدعم BroadcastChannel. كل أمر له رقم تسلسلي، وننفّذ الجديد فقط. */
+      this.lastSeq = 0;
+      try { this.lastSeq = Number(localStorage.getItem(SEEN_KEY) || 0) || 0; } catch (e) {}
+      this.pull = function () {
+        let raw = null;
+        try { raw = localStorage.getItem(CMD_KEY); } catch (e) { return; }
+        if (!raw) return;
+        let list = null;
+        try { list = JSON.parse(raw); } catch (e) { return; }
+        if (!list) return;
+        if (!Array.isArray(list)) list = [list];   // توافق مع صيغة قديمة: أمر واحد
+        for (let i = 0; i < list.length; i++) {
+          const o = list[i];
+          if (!o || !o.seq || o.seq <= self.lastSeq) continue;
+          self.lastSeq = o.seq;
+          if (o.ts && (Date.now() - o.ts) > 180000) continue;  // أقدم من 3 دقائق: تجاهل
+          self.dispatch(o.msg);
+        }
+        try { localStorage.setItem(SEEN_KEY, String(self.lastSeq)); } catch (e) {}
+      };
+
+      /* 3) نبضة: تخبر اللوحة أن اللعبة مفتوحة فعلاً */
+      this.beat = function () {
+        try { localStorage.setItem(BEAT_KEY, String(Date.now())); } catch (e) {}
+      };
+
+      this.onStorage = (ev) => { if (!ev.key || ev.key === CMD_KEY) self.pull(); };
+      this.onFocus = () => { self.pull(); self.beat(); };
+      this.onVisible = () => { if (!document.hidden) { self.pull(); self.beat(); } };
+
+      window.addEventListener('storage', this.onStorage);
+      window.addEventListener('focus', this.onFocus);
+      window.addEventListener('pageshow', this.onFocus);
+      document.addEventListener('visibilitychange', this.onVisible);
+
+      this.beatTimer = setInterval(this.beat, 1000);
+      this.pullTimer = setInterval(this.pull, 400);
+      this.beat();
+      this.pull();
+
+      if (this.ch) { try { this.ch.postMessage({ t: 'hello' }); } catch (e) {} }
       api.ready && api.ready();
     }
-    disconnect() { if (this.ch) this.ch.close(); }
+    disconnect() {
+      if (this.ch) this.ch.close();
+      clearInterval(this.beatTimer);
+      clearInterval(this.pullTimer);
+      window.removeEventListener('storage', this.onStorage);
+      window.removeEventListener('focus', this.onFocus);
+      window.removeEventListener('pageshow', this.onFocus);
+      document.removeEventListener('visibilitychange', this.onVisible);
+    }
   }
 
   /* ---------------------------------------------------------------------
