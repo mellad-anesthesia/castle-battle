@@ -144,6 +144,8 @@ html,body{margin:0;padding:0;height:100%;background:#05080d;overflow:hidden;font
 }
 .brand{font-size:24px;font-weight:800;color:#ffd479;letter-spacing:.4px;direction:ltr;unicode-bidi:isolate}
 .game-title{font-size:22px;font-weight:700;color:#8ea0b4}
+.panel-link.demo{background:linear-gradient(180deg,#6ff0a0,#1f9a49);color:#06210f;margin-inline-start:0}
+.panel-link.demo.on{filter:brightness(.9)}
 .panel-link{
   margin-inline-start:auto;font-size:20px;font-weight:800;color:#0d1117;text-decoration:none;
   background:linear-gradient(180deg,#ffe3a3,#f0b53f);padding:10px 20px;border-radius:14px;
