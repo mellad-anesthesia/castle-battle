@@ -36,27 +36,48 @@
   const UNITS = {
     infantry: { key: 'infantry', name: 'جندي', hp: 520, dmg: 12, speed: 62, range: 46, cd: 0.55, scale: 1.08, castle: 1.6, kind: 'melee' },
     archer:   { key: 'archer',   name: 'رامي', hp: 260, dmg: 17, speed: 50, range: 300, cd: 1.45, scale: 1.02, castle: 0.8, kind: 'ranged', proj: 'arrow' },
-    cavalry:  { key: 'cavalry',  name: 'فارس', hp: 720, dmg: 24, speed: 108, range: 56, cd: 0.5,  scale: 1.38, castle: 2.0, kind: 'melee' },
+    shield:   { key: 'shield',   name: 'مشاة بالدروع', hp: 1500, dmg: 20, speed: 42, range: 50, cd: 0.7, scale: 1.2, castle: 2.4, kind: 'melee' },
     siege:    { key: 'siege',    name: 'منجنيق', hp: 1100, dmg: 55, speed: 26, range: 340, cd: 3.2, scale: 1.05, castle: 4.0, kind: 'ranged', proj: 'boulder', splash: 85 },
-    ogre:     { key: 'ogre',     name: 'غول', hp: 2400, dmg: 52, speed: 40, range: 60, cd: 0.95, scale: 1.38, castle: 5.0, kind: 'melee' },
+
     titan:    { key: 'titan',    name: 'تيتان', hp: 6500, dmg: 130, speed: 34, range: 76, cd: 0.85, scale: 1.62, castle: 9.0, kind: 'melee', splash: 100 }
   };
 
   const CASTLE_HP = 60000;
 
   const DEFAULT_GIFTS = [
-    { id: 'rose',  icon: '🌹', name: 'وردة',        coins: 1,    unit: 'infantry', count: 8,  effect: 'none' },
-    { id: 'g100',  icon: '🎁', name: 'هدية 100',    coins: 100,  unit: 'infantry', count: 30, effect: 'none' },
-    { id: 'g200',  icon: '🏹', name: 'هدية 200',    coins: 200,  unit: 'archer',   count: 16, effect: 'none' },
-    { id: 'g500',  icon: '🐎', name: 'هدية 500',    coins: 500,  unit: 'cavalry',  count: 12, effect: 'none' },
-    { id: 'g1000', icon: '🏰', name: 'هدية 1000',   coins: 1000, unit: 'siege',    count: 6,  effect: 'none' },
-    { id: 'ogre',  icon: '👹', name: 'غول 2000',    coins: 2000, unit: 'ogre',     count: 1,  effect: 'none' },
-    { id: 'titan', icon: '👑', name: 'تيتان 5000',  coins: 5000, unit: 'titan',    count: 1,  effect: 'none' },
-    { id: 'heal',  icon: '💚', name: 'علاج القلعة', coins: 300,  unit: 'none',     count: 0,  effect: 'heal' },
-    { id: 'speed', icon: '⚡', name: 'سرعة الهجوم', coins: 400,  unit: 'none',     count: 0,  effect: 'speed' }
+    { id: 'rose',  icon: '🌹', name: 'وردة',           coins: 1,    unit: 'infantry', count: 8,  effect: 'none', strike: 'none' },
+    { id: 'g100',  icon: '🎁', name: 'هدية 100',       coins: 100,  unit: 'infantry', count: 30, effect: 'none', strike: 'none' },
+    { id: 'g200',  icon: '🏹', name: 'هدية 200',       coins: 200,  unit: 'archer',   count: 16, effect: 'none', strike: 'none' },
+    { id: 'g500',  icon: '🛡️', name: 'هدية 500',       coins: 500,  unit: 'shield',   count: 14, effect: 'none', strike: 'none' },
+    { id: 'g1000', icon: '🏰', name: 'هدية 1000',      coins: 1000, unit: 'siege',    count: 6,  effect: 'none', strike: 'none' },
+    { id: 'titan', icon: '👑', name: 'تيتان 5000',     coins: 5000, unit: 'titan',    count: 1,  effect: 'none', strike: 'none' },
+    { id: 'g3000', icon: '🚀', name: 'صاروخ باليستي', coins: 3000, unit: 'none', count: 0, effect: 'none', strike: 'missile' },
+    { id: 'g2000', icon: '💥', name: 'قصف مدفعي', coins: 2000, unit: 'none', count: 0, effect: 'none', strike: 'artillery' },
+    { id: 'g2500', icon: '🎆', name: 'رشقات صاروخية', coins: 2500, unit: 'none', count: 0, effect: 'none', strike: 'rockets' },
+    { id: 'g3500', icon: '🛰️', name: 'صاروخ كروز', coins: 3500, unit: 'none', count: 0, effect: 'none', strike: 'cruise' },
+    { id: 'g4000', icon: '✈️', name: 'طائرة مقاتلة', coins: 4000, unit: 'none', count: 0, effect: 'none', strike: 'jet' },
+    { id: 'g4500', icon: '🚁', name: 'مروحية هجومية', coins: 4500, unit: 'none', count: 0, effect: 'none', strike: 'heli' },
+    { id: 'g6000', icon: '🛩️', name: 'قاذفة ثقيلة', coins: 6000, unit: 'none', count: 0, effect: 'none', strike: 'bomber' },
+    { id: 'g20000', icon: '☢️', name: 'ضربة نووية', coins: 20000, unit: 'none', count: 0, effect: 'none', strike: 'nuke' },
+    { id: 'heal',  icon: '💚', name: 'علاج القلعة',    coins: 300,  unit: 'none',     count: 0,  effect: 'heal', strike: 'none' },
+    { id: 'speed', icon: '⚡', name: 'سرعة الهجوم',    coins: 400,  unit: 'none',     count: 0,  effect: 'speed', strike: 'none' }
   ];
 
-  const STORE_KEY = 'tarikh-battle:mapping:v1';
+  /* ---- الضربات: مدفعية، صواريخ، طيران ---- */
+  const STRIKES = {
+    artillery: { key: 'artillery', name: 'قصف مدفعي',      icon: '💥', dmg: 320,  hits: 9, dur: 3.2, sfx: 'boom' },
+    rockets:   { key: 'rockets',   name: 'رشقات صاروخية',  icon: '🎆', dmg: 380,  hits: 7, dur: 3.0, sfx: 'rocket' },
+    missile:   { key: 'missile',   name: 'صاروخ أرض-أرض',  icon: '🚀', dmg: 2600, hits: 1, dur: 2.6, sfx: 'boom' },
+    cruise:    { key: 'cruise',    name: 'صاروخ كروز',     icon: '🛰️', dmg: 1500, hits: 2, dur: 3.0, sfx: 'jet'  },
+    jet:       { key: 'jet',       name: 'طائرة مقاتلة',   icon: '✈️', dmg: 480,  hits: 5, dur: 2.6, sfx: 'jet'  },
+    bomber:    { key: 'bomber',    name: 'قاذفة ثقيلة',    icon: '🛩️', dmg: 620,  hits: 7, dur: 3.4, sfx: 'jet'  },
+    heli:      { key: 'heli',      name: 'مروحية هجومية',  icon: '🚁', dmg: 420,  hits: 4, dur: 3.6, sfx: 'jet'  },
+    nuke:      { key: 'nuke',      name: 'ضربة نووية',      icon: '☢️', dmg: 30000, hits: 1, dur: 5.2, sfx: 'boom' }
+  };
+  const STRIKE_CAP = 4;          // أقصى عدد ضربات متزامنة (حماية للأداء)
+  const STRIKE_QUEUE_MAX = 8;
+
+  const STORE_KEY = 'tarikh-battle:mapping:v2';
 
   /* ------------------------------------------------------- 2) أدوات مساعدة */
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -83,7 +104,7 @@
   /* --------------------------------------------------------- إدارة الصوت */
   const Sfx = {
     ctx: null, buffers: {}, muted: false, last: {},
-    files: { gift: 'sfx/gift.mp3', clash: 'sfx/clash.mp3', hit: 'sfx/hit.mp3', win: 'sfx/win.mp3', join: 'sfx/join.mp3' },
+    files: { gift: 'sfx/gift.mp3', clash: 'sfx/clash.mp3', hit: 'sfx/hit.mp3', win: 'sfx/win.mp3', join: 'sfx/join.mp3', boom: 'sfx/boom.mp3', jet: 'sfx/jet.mp3', rocket: 'sfx/rocket.mp3' },
     init() {
       if (this.ctx) return;
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -131,6 +152,10 @@
     units: [],
     spawnQueue: [],
     projectiles: [],
+    strikes: [],
+    strikeQueue: [],
+    craters: [],
+    flash: 0,
     particles: [],
     floaters: [],
     feed: [],
@@ -227,6 +252,529 @@
     }
   }
 
+  function scorch(x, y, r) {
+    state.craters.push({ x, y: Math.min(FIELD.yNear + 40, y), r, a: rand(0.45, 0.75) });
+    if (state.craters.length > 40) state.craters.shift();
+  }
+
+  /* ================= 4.5) نظام الضربات: مدفعية، صواريخ، طيران ============ */
+  const strikeSprites = {};
+  const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+  let overlayCanvas = null;
+  function buildOverlay() {
+    const c = mkCanvas(W, H), g = c.getContext('2d');
+    // دخان/ضباب أفقي خفيف
+    for (let i = 0; i < 5; i++) {
+      const gr = g.createLinearGradient(0, 480 + i * 170, 0, 620 + i * 170);
+      gr.addColorStop(0, 'rgba(150,135,115,0)');
+      gr.addColorStop(0.5, 'rgba(150,135,115,.05)');
+      gr.addColorStop(1, 'rgba(150,135,115,0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 480 + i * 170, W, 140);
+    }
+    // تعتيم الحواف (vignette)
+    const v = g.createRadialGradient(W / 2, H * 0.44, 300, W / 2, H * 0.44, 1150);
+    v.addColorStop(0, 'rgba(0,0,0,0)');
+    v.addColorStop(0.62, 'rgba(0,0,0,.2)');
+    v.addColorStop(1, 'rgba(0,0,0,.66)');
+    g.fillStyle = v;
+    g.fillRect(0, 0, W, H);
+    overlayCanvas = c;
+  }
+
+  function buildStrikeSprites() {
+    /* صاروخ أرض-أرض (يشير للأعلى) */
+    (() => {
+      const c = mkCanvas(40, 100), g = c.getContext('2d');
+      g.fillStyle = '#eef3f8';
+      g.beginPath(); g.moveTo(20, 2); g.quadraticCurveTo(34, 34, 30, 70); g.lineTo(10, 70);
+      g.quadraticCurveTo(6, 34, 20, 2); g.fill();
+      g.fillStyle = '#e2453b';
+      g.beginPath(); g.moveTo(20, 2); g.quadraticCurveTo(31, 20, 28, 34); g.lineTo(12, 34);
+      g.quadraticCurveTo(9, 20, 20, 2); g.fill();
+      g.fillStyle = '#9fb0c4';
+      g.beginPath(); g.moveTo(10, 58); g.lineTo(1, 82); g.lineTo(12, 74); g.fill();
+      g.beginPath(); g.moveTo(30, 58); g.lineTo(39, 82); g.lineTo(28, 74); g.fill();
+      g.fillStyle = 'rgba(20,30,45,.35)'; g.fillRect(12, 44, 16, 5);
+      strikeSprites.missile = c;
+    })();
+
+    /* صاروخ كروز */
+    (() => {
+      const c = mkCanvas(80, 26), g = c.getContext('2d');
+      g.fillStyle = '#dfe8f2';
+      g.beginPath(); g.moveTo(76, 13); g.quadraticCurveTo(60, 4, 24, 6); g.lineTo(24, 20);
+      g.quadraticCurveTo(60, 22, 76, 13); g.fill();
+      g.fillStyle = '#8fa3b8';
+      g.beginPath(); g.moveTo(26, 6); g.lineTo(6, 1); g.lineTo(6, 12); g.fill();
+      g.beginPath(); g.moveTo(30, 20); g.lineTo(20, 26); g.lineTo(34, 24); g.fill();
+      g.fillStyle = '#e2453b'; g.fillRect(66, 9, 8, 8);
+      g.fillStyle = 'rgba(20,30,45,.25)'; g.fillRect(34, 10, 18, 3);
+      strikeSprites.cruise = c;
+    })();
+
+    /* طائرة مقاتلة */
+    (() => {
+      const c = mkCanvas(180, 80), g = c.getContext('2d');
+      g.fillStyle = '#6f8194';
+      g.beginPath(); g.moveTo(30, 40); g.lineTo(4, 74); g.lineTo(24, 74); g.lineTo(58, 42); g.fill();
+      g.fillStyle = '#8496a9';
+      g.beginPath(); g.moveTo(70, 40); g.lineTo(48, 12); g.lineTo(70, 12); g.lineTo(96, 40); g.fill();
+      g.fillStyle = '#a9b9c9';
+      g.beginPath(); g.moveTo(176, 40); g.quadraticCurveTo(120, 22, 40, 30); g.lineTo(40, 52);
+      g.quadraticCurveTo(120, 58, 176, 40); g.fill();
+      g.fillStyle = '#33506f';
+      g.beginPath(); g.ellipse(112, 31, 18, 9, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#94a6b8';
+      g.beginPath(); g.moveTo(40, 30); g.lineTo(22, 14); g.lineTo(34, 34); g.fill();
+      g.fillStyle = 'rgba(255,150,60,.9)';
+      g.beginPath(); g.moveTo(40, 41); g.lineTo(16, 33); g.lineTo(16, 49); g.fill();
+      strikeSprites.jet = c;
+    })();
+
+    /* قاذفة ثقيلة */
+    (() => {
+      const c = mkCanvas(240, 96), g = c.getContext('2d');
+      g.fillStyle = '#5f7080';
+      g.beginPath(); g.moveTo(120, 48); g.lineTo(40, 90); g.lineTo(96, 90); g.lineTo(150, 50); g.fill();
+      g.fillStyle = '#6f8090';
+      g.beginPath(); g.moveTo(120, 46); g.lineTo(70, 8); g.lineTo(120, 8); g.lineTo(160, 46); g.fill();
+      g.fillStyle = '#93a3b3';
+      g.beginPath(); g.moveTo(236, 48); g.quadraticCurveTo(160, 26, 46, 34); g.lineTo(46, 62);
+      g.quadraticCurveTo(160, 70, 236, 48); g.fill();
+      g.fillStyle = '#4d5c6b';
+      [70, 108, 150, 190].forEach((x) => { g.fillRect(x, 58, 22, 10); });
+      g.fillStyle = '#33506f';
+      g.beginPath(); g.ellipse(206, 40, 16, 8, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,150,60,.75)';
+      g.beginPath(); g.moveTo(46, 48); g.lineTo(26, 40); g.lineTo(26, 56); g.fill();
+      strikeSprites.bomber = c;
+    })();
+
+    /* مروحية هجومية */
+    (() => {
+      const c = mkCanvas(170, 84), g = c.getContext('2d');
+      g.fillStyle = '#5c6b57'; g.fillRect(20, 44, 70, 8);
+      g.beginPath(); g.moveTo(20, 40); g.lineTo(6, 28); g.lineTo(6, 56); g.fill();
+      g.fillStyle = '#71805f';
+      g.beginPath(); g.ellipse(112, 50, 40, 20, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#2f4658';
+      g.beginPath(); g.ellipse(140, 44, 16, 11, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#3d4a3c'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(88, 68); g.lineTo(140, 68); g.stroke();
+      g.fillStyle = '#3a4148';
+      g.fillRect(96, 58, 30, 8);
+      g.fillStyle = '#e2453b'; g.fillRect(124, 58, 6, 8);
+      strikeSprites.heli = c;
+    })();
+
+    /* قنبلة */
+    (() => {
+      const c = mkCanvas(22, 40), g = c.getContext('2d');
+      g.fillStyle = '#3b4550';
+      g.beginPath(); g.ellipse(11, 18, 7, 14, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#5c6b78';
+      g.beginPath(); g.moveTo(4, 26); g.lineTo(0, 38); g.lineTo(9, 31); g.fill();
+      g.beginPath(); g.moveTo(18, 26); g.lineTo(22, 38); g.lineTo(13, 31); g.fill();
+      strikeSprites.bomb = c;
+    })();
+
+    /* سحابة الفطر النووي */
+    (() => {
+      const c = mkCanvas(400, 480), g = c.getContext('2d');
+      // ساق
+      const stem = g.createLinearGradient(140, 0, 260, 0);
+      stem.addColorStop(0, '#4a423a');
+      stem.addColorStop(0.35, '#8b7f70');
+      stem.addColorStop(0.55, '#a39584');
+      stem.addColorStop(1, '#4a423a');
+      g.fillStyle = stem;
+      g.beginPath();
+      g.moveTo(158, 470); g.quadraticCurveTo(140, 330, 172, 250);
+      g.lineTo(228, 250); g.quadraticCurveTo(260, 330, 242, 470);
+      g.closePath(); g.fill();
+      // قبعة
+      const cap = g.createRadialGradient(200, 150, 20, 200, 180, 200);
+      cap.addColorStop(0, '#ffd88f');
+      cap.addColorStop(0.3, '#f0a14e');
+      cap.addColorStop(0.62, '#8d6a52');
+      cap.addColorStop(0.88, '#4f4238');
+      cap.addColorStop(1, 'rgba(60,52,46,0)');
+      g.fillStyle = cap;
+      g.beginPath(); g.ellipse(200, 180, 175, 130, 0, 0, Math.PI * 2); g.fill();
+      // حواف مضيئة
+      g.globalAlpha = 0.9;
+      g.fillStyle = '#ffb347';
+      g.beginPath(); g.ellipse(200, 226, 150, 30, 0, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 1;
+      g.fillStyle = '#5a4d43';
+      [[70, 150, 46], [330, 150, 46], [110, 96, 34], [290, 96, 34], [200, 60, 40]].forEach(([x, y, r]) => {
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      });
+      strikeSprites.mush = c;
+    })();
+
+    /* قذيفة مدفعية */
+    (() => {
+      const c = mkCanvas(16, 16), g = c.getContext('2d');
+      g.fillStyle = '#2f3742'; g.beginPath(); g.arc(8, 8, 6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,190,90,.95)'; g.beginPath(); g.arc(6, 6, 2.4, 0, Math.PI * 2); g.fill();
+      strikeSprites.shell = c;
+    })();
+  }
+
+  const bez2 = (a, b, c, t) => {
+    const u = 1 - t;
+    return { x: u * u * a.x + 2 * u * t * b.x + t * t * c.x, y: u * u * a.y + 2 * u * t * b.y + t * t * c.y };
+  };
+
+  function strikeImpact(s, x, y, dmg, big) {
+    burst(x, y, big ? 24 : 9, '#ffb347', big ? 300 : 150, big ? 7 : 4);
+    burst(x, y, big ? 8 : 3, '#ffe9b8', big ? 220 : 110, big ? 5 : 3);
+    scorch(x, y, big ? 130 : 70);
+    floatText(x, y - 40, '-' + fmt(dmg), s.target === 1 ? '#ffb0a6' : '#8ff0b0', big ? 46 : 30);
+    castleDamage(s.target, dmg);
+    Sfx.play(big ? 'boom' : 'hit', { volume: big ? 0.85 : 0.35, rate: big ? 1 : 1.25, gap: 0.12 });
+    if (big) { state.shake = Math.min(14, state.shake + 7); state.flash = 0.45; }
+  }
+
+  function nukeBlast(s) {
+    const cx = FIELD.castleX[s.target];
+    const cy = FIELD.castleBaseY - 140;
+    const R = 580;
+    for (let i = 0; i < state.units.length; i++) {
+      const u = state.units[i];
+      if (u.dying) continue;
+      const dx = u.x - cx, dy = u.y - cy;
+      if (dx * dx + dy * dy < R * R) { u.hp = 0; u.dying = 0.6; }
+    }
+    state.flash = 1.5;
+    state.shake = 20;
+    scorch(cx, FIELD.castleBaseY - 30, 200);
+    scorch(cx - 150, FIELD.castleBaseY + 10, 120);
+    scorch(cx + 150, FIELD.castleBaseY + 10, 120);
+    floatText(W / 2, 720, 'ضربة نووية!', '#fff3d0', 60);
+    Sfx.play('boom', { volume: 1, rate: 0.72, gap: 0 });
+    castleDamage(s.target, STRIKES.nuke.dmg);
+  }
+
+  function launchStrike(team, kind) {
+    const def = STRIKES[kind];
+    if (!def) return false;
+    const t = team === 2 ? 2 : 1;
+    if (state.phase !== 'running' && state.phase !== 'result') return false;
+    if (kind === 'nuke' && state.strikes.some((x) => x.kind === 'nuke')) {
+      if (state.strikeQueue.length < STRIKE_QUEUE_MAX) state.strikeQueue.push({ team: t, kind });
+      return true;
+    }
+    if (state.strikes.length >= STRIKE_CAP) {
+      if (state.strikeQueue.length >= STRIKE_QUEUE_MAX) return false;
+      state.strikeQueue.push({ team: t, kind });
+      feed(def.icon + ' ' + def.name + ' بالطابور — الميدان مشغول', t);
+      return true;
+    }
+    state.strikes.push({
+      kind, team: t, target: t === 1 ? 2 : 1, t: 0, dead: false,
+      items: [], trail: [], fired: 0, nextFire: 0, hit: false, dir: t === 1 ? 1 : -1
+    });
+    feed(def.icon + ' ' + def.name + ' — ' + TEAMS[t].name, t);
+    Sfx.play(def.sfx, { volume: def.sfx === 'jet' ? 0.5 : 0.65, gap: 0.35 });
+    return true;
+  }
+
+  function dropBomb(s, fromX, fromY, spreadX) {
+    const tx = FIELD.castleX[s.target] + rand(-spreadX, spreadX);
+    const ty = FIELD.castleBaseY - rand(140, 430);
+    s.items.push({ kind: 'bomb', x0: fromX, y0: fromY, x1: tx, y1: ty, t: 0, dur: rand(0.5, 0.7), arc: rand(30, 90), dmg: STRIKES[s.kind].dmg });
+  }
+
+  function fireShell(s, fromX, fromY) {
+    const tx = FIELD.castleX[s.target] + rand(-130, 130);
+    const ty = FIELD.castleBaseY - rand(140, 470);
+    s.items.push({ kind: 'shell', x0: fromX, y0: fromY, x1: tx, y1: ty, t: 0, dur: rand(1.0, 1.25), arc: rand(220, 330), dmg: STRIKES[s.kind].dmg });
+  }
+
+  function fireRocket(s, fromX, fromY) {
+    const tx = FIELD.castleX[s.target] + rand(-100, 100);
+    const ty = FIELD.castleBaseY - rand(150, 420);
+    s.items.push({ kind: 'shell', x0: fromX, y0: fromY, x1: tx, y1: ty, t: 0, dur: 0.4, arc: 40, dmg: STRIKES[s.kind].dmg, rocket: true });
+  }
+
+  function updateStrikes(dt) {
+    const list = state.strikes;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const s = list[i];
+      s.t += dt;
+      const def = STRIKES[s.kind];
+      const cx = FIELD.castleX[s.target];
+      const cy = FIELD.castleBaseY - 300;
+
+      if (s.kind === 'missile') {
+        const D = 1.55;
+        const p = clamp(s.t / D, 0, 1);
+        const A = { x: FIELD.castleX[s.team] + s.dir * 50, y: FIELD.castleBaseY - 500 };
+        const B = { x: W / 2 + s.dir * 200, y: 90 };
+        const C = { x: cx, y: cy - 60 };
+        const pos = bez2(A, B, C, p);
+        const nxt = bez2(A, B, C, Math.min(1, p + 0.02));
+        s.pos = pos;
+        s.angle = Math.atan2(nxt.y - pos.y, nxt.x - pos.x) + Math.PI / 2;
+        s.trail.push({ x: pos.x, y: pos.y, life: 0.55 });
+        if (s.trail.length > 14) s.trail.shift();
+        if (p >= 1 && !s.hit) { s.hit = true; strikeImpact(s, C.x, C.y + 40, def.dmg, true); }
+        if (s.t > D + 0.6) s.dead = true;
+      } else if (s.kind === 'cruise') {
+        for (let k = 0; k < def.hits; k++) {
+          const launch = k * 0.4;
+          const q = (s.t - launch) / 1.5;
+          if (q < 0) continue;
+          const p = clamp(q, 0, 1);
+          const sx = s.team === 1 ? -160 : W + 160;
+          const ex = cx + s.dir * (-60 + k * 120);
+          const x = sx + (ex - sx) * p;
+          const y = (620 + k * 120) + Math.sin(p * Math.PI) * 40 + (cy - 620 - k * 120) * p * p;
+          if (!s.firedPos) s.firedPos = {};
+          s.firedPos[k] = { x, y };
+          if (q >= 1) {
+            if (!s.hitList) s.hitList = {};
+            if (!s.hitList[k]) { s.hitList[k] = true; strikeImpact(s, ex, cy - 40, def.dmg, false); }
+          }
+        }
+        if (s.t > 2.6) s.dead = true;
+      } else if (s.kind === 'nuke') {
+        const D = 1.7;
+        const p = clamp(s.t / D, 0, 1);
+        const C = { x: FIELD.castleX[s.target], y: FIELD.castleBaseY - 280 };
+        s.pos = { x: C.x + Math.sin(s.t * 2.5) * 5, y: -140 + (C.y + 140) * (p * p) };
+        s.angle = 0;
+        if (p >= 1 && !s.hit) { s.hit = true; nukeBlast(s); }
+        if (s.hit) { s.shock = (s.shock || 0) + dt; s.mush = (s.mush || 0) + dt; }
+        if (s.t > D + 3.6) s.dead = true;
+      } else if (s.kind === 'rockets') {
+        s.nextFire -= dt;
+        if (s.fired < def.hits && s.nextFire <= 0) {
+          s.nextFire = 0.17;
+          s.fired++;
+          const sx = s.team === 1 ? -50 : W + 50;
+          const sy = 900 + rand(-70, 70);
+          const tx = FIELD.castleX[s.target] + rand(-120, 120);
+          const ty = FIELD.castleBaseY - rand(140, 470);
+          s.items.push({ kind: 'shell', x0: sx, y0: sy, x1: tx, y1: ty, t: 0, dur: 0.55, arc: 70, dmg: def.dmg, rocket: true });
+          Sfx.play('rocket', { volume: 0.4, gap: 0.12 });
+        }
+        if (s.fired >= def.hits && s.items.length === 0 && s.t > 1.6) s.dead = true;
+      } else if (s.kind === 'artillery') {
+        s.nextFire -= dt;
+        if (s.fired < def.hits && s.nextFire <= 0) {
+          s.nextFire = 0.13;
+          s.fired++;
+          const mx = FIELD.castleX[s.team] + s.dir * -70 + rand(-40, 40);
+          const my = FIELD.castleBaseY - 430;
+          burst(mx, my, 3, '#ffd08a', 50, 3);
+          fireShell(s, mx, my);
+        }
+        if (s.fired >= def.hits && s.items.length === 0 && s.t > 1.2) s.dead = true;
+      } else if (s.kind === 'jet' || s.kind === 'bomber') {
+        const slow = s.kind === 'bomber';
+        const D = slow ? 2.9 : 2.0;
+        const p = clamp(s.t / D, 0, 1);
+        const sx = s.team === 1 ? -220 : W + 220;
+        const ex = s.team === 1 ? W + 220 : -220;
+        const x = sx + (ex - sx) * p;
+        const y = (slow ? 880 : 760) + Math.sin(s.t * 2.2) * 6;
+        s.pos = { x, y };
+        s.angle = s.team === 1 ? 0 : Math.PI;
+        const overCastle = Math.abs(x - cx) < (slow ? 210 : 150);
+        if (overCastle && s.fired < def.hits && s.t > s.nextFire) {
+          s.nextFire = s.t + (slow ? 0.14 : 0.11);
+          s.fired++;
+          dropBomb(s, x, y + 16, slow ? 150 : 110);
+        }
+        if (p >= 1 && s.fired >= def.hits && s.items.length === 0) s.dead = true;
+        if (p >= 1 && s.t > D + 1.4) s.dead = true;
+      } else if (s.kind === 'heli') {
+        const enter = 1.1, hover = 1.9;
+        if (s.t < enter) {
+          const p = s.t / enter;
+          const sx = s.team === 1 ? -220 : W + 220;
+          const hx = cx + s.dir * -230;
+          s.pos = { x: sx + (hx - sx) * p, y: 980 - Math.sin(p * Math.PI) * 40 };
+          s.angle = s.dir > 0 ? 0 : Math.PI;
+        } else if (s.t < enter + hover) {
+          s.pos = { x: cx + s.dir * -230, y: 980 + Math.sin(s.t * 3) * 10 };
+          s.angle = 0;
+          s.nextFire -= dt;
+          if (s.fired < def.hits && s.nextFire <= 0) {
+            s.nextFire = 0.3;
+            s.fired++;
+            burst(s.pos.x + 30, s.pos.y + 10, 3, '#ffd08a', 40, 3);
+            fireRocket(s, s.pos.x + 34, s.pos.y + 10);
+          }
+        } else {
+          const p = clamp((s.t - enter - hover) / 1.1, 0, 1);
+          const sx = cx + s.dir * -230;
+          const ex = s.team === 1 ? W + 240 : -240;
+          s.pos = { x: sx + (ex - sx) * p, y: 980 - p * 120 };
+          s.angle = s.dir > 0 ? 0 : Math.PI;
+          if (p >= 1) s.dead = true;
+        }
+      }
+
+      /* المقذوفات الصغيرة */
+      for (let j = s.items.length - 1; j >= 0; j--) {
+        const it = s.items[j];
+        it.t += dt;
+        const p = clamp(it.t / it.dur, 0, 1);
+        it.x = it.x0 + (it.x1 - it.x0) * p;
+        it.y = it.y0 + (it.y1 - it.y0) * p - Math.sin(p * Math.PI) * it.arc;
+        it.ang = Math.atan2(it.y1 - it.y0, it.x1 - it.x0);
+        if (p >= 1) {
+          s.items.splice(j, 1);
+          strikeImpact(s, it.x1, it.y1, it.dmg, it.rocket || s.kind === 'bomber');
+        }
+      }
+
+      if (s.dead) {
+        list.splice(i, 1);
+        if (state.strikeQueue.length) {
+          const nx = state.strikeQueue.shift();
+          launchStrike(nx.team, nx.kind);
+        }
+      }
+    }
+  }
+
+  function drawStrikes(g, t) {
+    for (let i = 0; i < state.strikes.length; i++) {
+      const s = state.strikes[i];
+
+      if (s.trail && s.trail.length) {
+        for (let k = 0; k < s.trail.length; k++) {
+          const p = s.trail[k];
+          p.life -= 0.035;
+          if (p.life <= 0) continue;
+          g.globalAlpha = p.life * 0.55;
+          g.fillStyle = '#cfd8e2';
+          g.beginPath(); g.arc(p.x, p.y, 6 * p.life + 2, 0, Math.PI * 2); g.fill();
+        }
+        g.globalAlpha = 1;
+        if (s.trail[0] && s.trail[0].life <= 0) s.trail.shift();
+      }
+
+      if (s.kind === 'nuke') {
+        const cx = FIELD.castleX[s.target];
+        if (!s.hit && s.pos) {
+          g.save(); g.translate(s.pos.x, s.pos.y); g.rotate(Math.PI);
+          g.drawImage(strikeSprites.missile, -16, -40, 32, 80);
+          g.restore();
+          g.globalAlpha = 0.8; g.fillStyle = '#ffd08a';
+          g.beginPath(); g.arc(s.pos.x, s.pos.y - 46, 12, 0, Math.PI * 2); g.fill();
+          g.globalAlpha = 1;
+        }
+        if (s.shock != null) {
+          const r = s.shock * 1000;
+          const k = clamp(1 - s.shock / 1.6, 0, 1);
+          if (r < 1600) {
+            g.globalAlpha = k * 0.9;
+            g.strokeStyle = '#fff1cf'; g.lineWidth = 34 * k + 6;
+            g.beginPath(); g.ellipse(cx, FIELD.castleBaseY - 120, r, r * 0.42, 0, 0, Math.PI * 2); g.stroke();
+            g.globalAlpha = k * 0.5;
+            g.strokeStyle = '#ff9a3c'; g.lineWidth = 16 * k + 3;
+            g.beginPath(); g.ellipse(cx, FIELD.castleBaseY - 120, r * 0.72, r * 0.3, 0, 0, Math.PI * 2); g.stroke();
+            g.globalAlpha = 1;
+          }
+          if (s.mush != null && s.mush < 1.2) {
+            const dk = clamp(1 - s.mush / 1.2, 0, 1);
+            g.globalAlpha = dk * 0.55;
+            g.fillStyle = '#c8b49a';
+            for (let q = 0; q < 5; q++) {
+              const ang = (q / 5) * Math.PI * 2;
+              g.beginPath();
+              g.ellipse(cx + Math.cos(ang) * 220 * (1 - dk * 0.4), FIELD.castleBaseY - 60 + Math.sin(ang) * 40,
+                90 * (1.2 - dk * 0.5), 50 * (1.2 - dk * 0.5), 0, 0, Math.PI * 2);
+              g.fill();
+            }
+            g.globalAlpha = 1;
+          }
+        }
+        if (s.mush != null) {
+          const k = clamp(s.mush / 2.8, 0, 1);
+          const sc = 0.45 + k * 1.35;
+          g.globalAlpha = k < 0.72 ? 1 : clamp(1 - (k - 0.72) / 0.28, 0, 1);
+          const w = 400 * sc, h = 480 * sc;
+          g.drawImage(strikeSprites.mush, cx - w / 2, FIELD.castleBaseY - 40 - h, w, h);
+          g.globalAlpha = 1;
+        }
+        continue;
+      }
+      if (s.kind === 'missile' && s.pos) {
+        g.save(); g.translate(s.pos.x, s.pos.y); g.rotate(s.angle || 0);
+        g.drawImage(strikeSprites.missile, -20, -50, 40, 100);
+        g.restore();
+        g.globalAlpha = 0.9; g.fillStyle = '#ff9a3c';
+        g.beginPath(); g.arc(s.pos.x - Math.sin(s.angle || 0) * 42, s.pos.y + Math.cos(s.angle || 0) * 42, 10, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 1;
+      } else if (s.kind === 'cruise') {
+        for (let k = 0; k < STRIKES.cruise.hits; k++) {
+          const p = s.firedPos && s.firedPos[k];
+          if (!p) continue;
+          if (s.hitList && s.hitList[k]) continue;
+          g.save(); g.translate(p.x, p.y); g.rotate(s.team === 1 ? 0 : Math.PI);
+          g.drawImage(strikeSprites.cruise, -40, -13, 80, 26);
+          g.restore();
+          g.globalAlpha = 0.75; g.fillStyle = '#ff9a3c';
+          g.beginPath(); g.arc(p.x - s.dir * 42, p.y, 7, 0, Math.PI * 2); g.fill();
+          g.globalAlpha = 1;
+        }
+      } else if (s.kind === 'jet' && s.pos) {
+        g.save(); g.translate(s.pos.x, s.pos.y); g.rotate(s.angle || 0);
+        g.drawImage(strikeSprites.jet, -90, -40, 180, 80);
+        g.restore();
+        g.globalAlpha = 0.45; g.fillStyle = '#c9d6e2';
+        g.beginPath(); g.ellipse(s.pos.x - s.dir * 95, s.pos.y + 4, 60, 6, 0, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 1;
+      } else if (s.kind === 'bomber' && s.pos) {
+        g.save(); g.translate(s.pos.x, s.pos.y); g.rotate(s.angle || 0);
+        g.drawImage(strikeSprites.bomber, -120, -48, 240, 96);
+        g.restore();
+        g.globalAlpha = 0.4; g.fillStyle = '#c9d6e2';
+        g.beginPath(); g.ellipse(s.pos.x - s.dir * 120, s.pos.y + 6, 70, 7, 0, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 1;
+      } else if (s.kind === 'heli' && s.pos) {
+        g.save(); g.translate(s.pos.x, s.pos.y); g.rotate(s.angle || 0);
+        g.drawImage(strikeSprites.heli, -85, -42, 170, 84);
+        g.restore();
+        const r = 62 + Math.sin(t * 40) * 8;
+        g.strokeStyle = 'rgba(25,30,35,.4)'; g.lineWidth = 6;
+        g.beginPath(); g.ellipse(s.pos.x, s.pos.y - 34, r, 8, 0, 0, Math.PI * 2); g.stroke();
+      }
+
+      for (let j = 0; j < s.items.length; j++) {
+        const it = s.items[j];
+        if (it.x == null) continue;
+        if (it.kind === 'bomb') {
+          g.save(); g.translate(it.x, it.y); g.rotate(it.ang || 0);
+          g.drawImage(strikeSprites.bomb, -11, -20, 22, 40);
+          g.restore();
+        } else {
+          if (it.rocket) {
+            g.globalAlpha = 0.4; g.strokeStyle = '#cfd8e2'; g.lineWidth = 5;
+            g.beginPath(); g.moveTo(it.x, it.y);
+            g.lineTo(it.x - Math.cos(it.ang) * 46, it.y - Math.sin(it.ang) * 46); g.stroke();
+            g.globalAlpha = 1;
+            g.save(); g.translate(it.x, it.y); g.rotate(it.ang + Math.PI / 2);
+            g.drawImage(strikeSprites.missile, -8, -20, 16, 40);
+            g.restore();
+          } else {
+            g.drawImage(strikeSprites.shell, it.x - 8, it.y - 8, 16, 16);
+          }
+        }
+      }
+    }
+    g.globalAlpha = 1;
+  }
+
   /* ---- أوامر المذيع/الأحداث ---- */
   function startRound(len) {
     state.roundLength = clamp(Number(len) || 180, 15, 3600);
@@ -235,6 +783,8 @@
     state.units.length = 0; state.projectiles.length = 0;
     state.spawnQueue.length = 0;
     state.particles.length = 0; state.floaters.length = 0;
+    state.strikes.length = 0; state.strikeQueue.length = 0;
+    state.craters.length = 0; state.flash = 0;
     state.feed.length = 0;
     state.timeLeft = state.roundLength;
     state.countdown = 3;
@@ -279,6 +829,8 @@
     state.units.length = 0; state.projectiles.length = 0;
     state.spawnQueue.length = 0;
     state.particles.length = 0; state.floaters.length = 0;
+    state.strikes.length = 0; state.strikeQueue.length = 0;
+    state.craters.length = 0; state.flash = 0;
     state.teams[1].hp = CASTLE_HP; state.teams[2].hp = CASTLE_HP;
     state.timeLeft = state.roundLength;
     hideResult();
@@ -309,6 +861,8 @@
     } else if (g.effect === 'speed') {
       tm.boostUntil = state.time + 25;
       floatText(FIELD.castleX[t], FIELD.castleBaseY - 430, 'سرعة!', '#ffe08a', 40);
+    } else if (g.strike && g.strike !== 'none') {
+      for (let i = 0; i < mult; i++) launchStrike(t, g.strike);
     } else if (g.unit && g.unit !== 'none') {
       spawnUnits(t, g.unit, (g.count || 1) * mult, user);
     }
@@ -434,7 +988,7 @@
         if (distGate > 6) {
           u.x += u.dir * def.speed * boost * dt;
           u.moving = true;
-          if (u.type === 'cavalry' && Math.random() < dt * 6 && state.particles.length < 260) {
+          if (u.type === 'shield' && Math.random() < dt * 2 && state.particles.length < 260) {
             state.particles.push({
               x: u.x - u.dir * 18, y: u.y - 2, vx: -u.dir * rand(10, 40), vy: rand(-24, -6),
               life: rand(0.35, 0.7), max: 0.7, color: 'rgba(198,180,140,.55)', size: rand(3, 6), grav: -6
@@ -540,23 +1094,24 @@
 
     // سماء
     const sky = g.createLinearGradient(0, 0, 0, FIELD.horizon + 60);
-    sky.addColorStop(0, '#3d6fa8');
-    sky.addColorStop(0.45, '#7fb2d8');
-    sky.addColorStop(0.8, '#cfe3e4');
-    sky.addColorStop(1, '#f2e6c9');
+    sky.addColorStop(0, '#141c26');
+    sky.addColorStop(0.35, '#2b3644');
+    sky.addColorStop(0.68, '#5a4a3c');
+    sky.addColorStop(0.88, '#8a5a2f');
+    sky.addColorStop(1, '#b06a2a');
     g.fillStyle = sky;
     g.fillRect(0, 0, W, FIELD.horizon + 80);
 
     // شمس
-    const sun = g.createRadialGradient(760, 250, 10, 760, 250, 300);
-    sun.addColorStop(0, 'rgba(255,241,196,.95)');
-    sun.addColorStop(0.35, 'rgba(255,224,160,.35)');
-    sun.addColorStop(1, 'rgba(255,224,160,0)');
+    const sun = g.createRadialGradient(700, 380, 10, 700, 380, 420);
+    sun.addColorStop(0, 'rgba(255,168,80,.55)');
+    sun.addColorStop(0.3, 'rgba(230,120,50,.25)');
+    sun.addColorStop(1, 'rgba(200,90,40,0)');
     g.fillStyle = sun;
-    g.fillRect(400, 0, 680, 620);
+    g.fillRect(240, 0, 900, 760);
 
     // سحاب
-    g.fillStyle = 'rgba(255,255,255,.5)';
+    g.fillStyle = 'rgba(26,32,42,.55)';
     [[210, 250, 120, 30], [250, 238, 70, 26], [880, 190, 150, 34], [930, 178, 90, 26], [520, 140, 90, 22]]
       .forEach(([x, y, w, h]) => {
         g.beginPath(); g.ellipse(x, y, w, h, 0, 0, Math.PI * 2); g.fill();
@@ -573,11 +1128,11 @@
       g.lineTo(W, FIELD.horizon + 120); g.lineTo(0, FIELD.horizon + 120);
       g.closePath(); g.fill();
     };
-    hills(FIELD.horizon - 30, '#7d9fb0', 90, 260);
-    hills(FIELD.horizon + 10, '#5f8a63', 70, 200);
+    hills(FIELD.horizon - 30, '#3d4854', 90, 260);
+    hills(FIELD.horizon + 10, '#2f3b32', 70, 200);
 
     // غابة
-    g.fillStyle = '#2f5340';
+    g.fillStyle = '#1b2a22';
     for (let x = -40; x < W + 40; x += 34) {
       const h = 90 + Math.sin(x * 0.07) * 34 + Math.random() * 22;
       g.beginPath();
@@ -586,7 +1141,7 @@
       g.lineTo(x + 34, FIELD.horizon + 46);
       g.closePath(); g.fill();
     }
-    g.fillStyle = 'rgba(120,170,120,.35)';
+    g.fillStyle = 'rgba(80,120,80,.22)';
     for (let x = -20; x < W + 20; x += 52) {
       g.beginPath();
       g.moveTo(x, FIELD.horizon + 40);
@@ -597,9 +1152,9 @@
 
     // أرض
     const ground = g.createLinearGradient(0, FIELD.horizon + 40, 0, H);
-    ground.addColorStop(0, '#7fae5b');
-    ground.addColorStop(0.35, '#6b9c48');
-    ground.addColorStop(1, '#3f6a2c');
+    ground.addColorStop(0, '#4c5733');
+    ground.addColorStop(0.35, '#3f4a29');
+    ground.addColorStop(1, '#232a1a');
     g.fillStyle = ground;
     g.fillRect(0, FIELD.horizon + 40, W, H - FIELD.horizon - 40);
 
@@ -621,9 +1176,9 @@
     g.lineTo(-100, H);
     g.closePath();
     const road = g.createLinearGradient(0, FIELD.horizon + 60, 0, H);
-    road.addColorStop(0, 'rgba(190,170,130,.45)');
-    road.addColorStop(0.4, 'rgba(196,174,132,.55)');
-    road.addColorStop(1, 'rgba(160,138,100,.42)');
+    road.addColorStop(0, 'rgba(120,104,74,.38)');
+    road.addColorStop(0.4, 'rgba(128,110,78,.46)');
+    road.addColorStop(1, 'rgba(96,82,58,.34)');
     g.fillStyle = road; g.fill();
 
     // عشب عشوائي
@@ -631,7 +1186,7 @@
       const y = rand(FIELD.horizon + 60, H);
       const x = rand(0, W);
       const s = 1 + (y - FIELD.horizon) / 900;
-      g.strokeStyle = Math.random() < 0.5 ? 'rgba(140,200,110,.5)' : 'rgba(60,110,50,.45)';
+      g.strokeStyle = Math.random() < 0.5 ? 'rgba(104,140,80,.45)' : 'rgba(44,68,40,.5)';
       g.lineWidth = 1.5 * s;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-3, 3) * s, y - rand(6, 16) * s); g.stroke();
     }
@@ -926,77 +1481,34 @@
     g.beginPath(); g.ellipse(-9, -30, 4, 8, 0.2, 0, Math.PI * 2); g.fill();
   }
 
-  function drawCavalry(g, u, t, T) {
-    const gallop = u.moving ? Math.sin(t * 12 + u.phase) : 0;
-    const bob = u.moving ? Math.abs(Math.sin(t * 12 + u.phase)) * 2.6 : 0;
-    g.save();
-    g.translate(0, -bob);
-    if (u.moving) g.rotate(-0.05 + gallop * 0.02);
-
-    g.strokeStyle = '#3f2a19';
-    g.lineWidth = 4;
-    g.beginPath();
-    g.moveTo(-24, -30);
-    g.quadraticCurveTo(-34, -24 + gallop * 3, -30, -14 + gallop * 4);
-    g.stroke();
-
-    g.fillStyle = '#7b5230';
-    roundRect(g, -26, -34, 48, 20, 10); g.fill();
-    g.fillStyle = 'rgba(0,0,0,.16)';
-    roundRect(g, -26, -22, 48, 8, 6); g.fill();
-
-    g.fillStyle = '#8a5c36';
-    g.beginPath();
-    g.moveTo(14, -32); g.lineTo(26, -50); g.lineTo(34, -48); g.lineTo(26, -30); g.closePath(); g.fill();
-    g.beginPath();
-    g.ellipse(31, -52, 9, 6.5, -0.25, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.moveTo(27, -57); g.lineTo(29, -64); g.lineTo(32, -58); g.closePath(); g.fill();
-    g.fillStyle = '#1b120a';
-    g.beginPath(); g.arc(34, -53, 1.6, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#3f2a19'; g.lineWidth = 2.6;
-    g.beginPath(); g.moveTo(16, -33); g.lineTo(26, -49); g.stroke();
-
-    const legs = [[-18, 1], [-8, -1], [8, -1], [16, 1]];
-    for (let i = 0; i < legs.length; i++) {
-      const lx = legs[i][0], ph = legs[i][1];
-      const sw = Math.sin(t * 12 + u.phase + ph * 1.6) * (u.moving ? 6 : 0);
-      g.save();
-      g.translate(lx, -16);
-      g.rotate(sw * 0.09);
-      g.fillStyle = '#5c3d24';
-      g.fillRect(-2.6, 0, 5.2, 16);
-      g.fillStyle = '#2b1c10';
-      g.fillRect(-3.4, 13, 6.8, 4);
-      g.restore();
-    }
-
-    g.fillStyle = T.dark;
-    roundRect(g, -10, -40, 22, 10, 4); g.fill();
-
+  function drawShield(g, u, t, T) {
+    const step = u.moving ? Math.sin(t * 5.5 + u.phase) * 2 : 0;
+    g.fillStyle = '#262a31';
+    g.fillRect(-9, -16 + Math.max(0, step), 8, 16);
+    g.fillRect(1, -16 + Math.max(0, -step), 8, 16);
+    g.fillStyle = '#3a4149';
+    roundRect(g, -12, -42, 24, 28, 6); g.fill();
     g.fillStyle = T.main;
-    roundRect(g, -8, -62, 16, 24, 6); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.18)';
-    g.fillRect(-8, -58, 16, 3);
-    g.fillStyle = T.main;
-    roundRect(g, 2, -58, 12, 6, 3); g.fill();
+    g.fillRect(-12, -33, 24, 5);
     g.fillStyle = SKIN;
-    g.beginPath(); g.arc(-1, -68, 7, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#c3cad2';
-    g.beginPath(); g.arc(-1, -69, 8.2, Math.PI, Math.PI * 2); g.fill();
-    g.fillStyle = T.trim;
-    g.fillRect(-9, -70, 16, 2.8);
+    g.beginPath(); g.arc(0, -50, 7.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#4e5762';
+    g.beginPath(); g.arc(0, -51, 9.5, Math.PI, Math.PI * 2); g.fill();
+    g.fillRect(-9.5, -51, 19, 7);
+    g.fillStyle = '#10141a';
+    g.fillRect(-6, -49.5, 12, 2.6);
+    g.fillStyle = '#5f6874';
+    roundRect(g, 5, -60, 21, 48, 5); g.fill();
+    g.fillStyle = '#7e8794';
+    roundRect(g, 8, -57, 15, 42, 4); g.fill();
     g.fillStyle = T.main;
-    g.beginPath(); g.moveTo(-9, -69); g.lineTo(-14, -58); g.lineTo(-6, -62); g.closePath(); g.fill();
-
-    g.strokeStyle = '#6b4a2a'; g.lineWidth = 3;
-    g.beginPath(); g.moveTo(-4, -50); g.lineTo(30, -84); g.stroke();
-    g.fillStyle = '#e4ebf1';
-    g.beginPath(); g.moveTo(30, -84); g.lineTo(37, -93); g.lineTo(26, -88); g.closePath(); g.fill();
-    g.fillStyle = T.dark;
-    g.beginPath(); g.ellipse(-9, -52, 5.5, 8, 0, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = T.light; g.lineWidth = 1.4; g.stroke();
-
-    g.restore();
+    g.fillRect(8, -41, 15, 6);
+    g.fillStyle = '#1d2229';
+    g.beginPath(); g.arc(15, -33, 3, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#3f2d1c'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-11, -72); g.lineTo(-7, -20); g.stroke();
+    g.fillStyle = '#b9c2cc';
+    g.beginPath(); g.moveTo(-12, -72); g.lineTo(-9, -83); g.lineTo(-5, -71); g.fill();
   }
 
   function drawSiege(g, u, t, T) {
@@ -1029,42 +1541,6 @@
     g.fillStyle = T.main;
     g.fillRect(-32, -60, 4, 36);
     g.beginPath(); g.moveTo(-28, -60); g.lineTo(-6, -54); g.lineTo(-28, -46); g.closePath(); g.fill();
-  }
-
-  function drawOgre(g, u, t, T) {
-    const sway = u.moving ? Math.sin(t * 6 + u.phase) * 2.4 : Math.sin(t * 2 + u.phase) * 0.8;
-    // ساقان
-    g.fillStyle = '#6f8a54';
-    g.fillRect(-12, -20, 9, 20);
-    g.fillRect(4, -20, 9, 20);
-    // جسم محدب
-    g.fillStyle = '#7d9a5e';
-    g.beginPath(); g.ellipse(0, -40 + sway * 0.3, 22, 24, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = 'rgba(0,0,0,.16)';
-    g.beginPath(); g.ellipse(6, -36 + sway * 0.3, 15, 20, 0, 0, Math.PI * 2); g.fill();
-    // أزرع
-    g.strokeStyle = '#6f8a54'; g.lineWidth = 9; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(-16, -46); g.lineTo(-26, -24 + sway); g.stroke();
-    g.beginPath(); g.moveTo(16, -46); g.lineTo(24, -30 - sway); g.stroke();
-    g.lineCap = 'butt';
-    // رأس
-    g.fillStyle = '#86a464';
-    g.beginPath(); g.ellipse(2, -66 + sway * 0.5, 12, 11, 0, 0, Math.PI * 2); g.fill();
-    // عينان
-    g.fillStyle = '#ffd34d';
-    g.beginPath(); g.arc(7, -68 + sway * 0.5, 2.4, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.arc(-2, -68 + sway * 0.5, 2.4, 0, Math.PI * 2); g.fill();
-    // أنياب
-    g.fillStyle = '#f4f0e4';
-    g.beginPath(); g.moveTo(8, -58); g.lineTo(11, -50); g.lineTo(5, -56); g.closePath(); g.fill();
-    // مئزر بلون الفريق
-    g.fillStyle = T.dark;
-    roundRect(g, -14, -28, 28, 12, 3); g.fill();
-    // هراوة
-    g.strokeStyle = '#5a4326'; g.lineWidth = 5;
-    g.beginPath(); g.moveTo(24, -32 - sway); g.lineTo(34, -62 - sway); g.stroke();
-    g.fillStyle = '#6b5232';
-    g.beginPath(); g.ellipse(35, -66 - sway, 8, 10, 0.3, 0, Math.PI * 2); g.fill();
   }
 
   function drawTitan(g, u, t, T) {
@@ -1121,8 +1597,8 @@
   }
 
   const UNIT_DRAW = {
-    infantry: drawInfantry, archer: drawArcher, cavalry: drawCavalry,
-    siege: drawSiege, ogre: drawOgre, titan: drawTitan
+    infantry: drawInfantry, archer: drawArcher, shield: drawShield,
+    siege: drawSiege, titan: drawTitan
   };
 
   function drawUnit(g, u, t) {
@@ -1145,7 +1621,7 @@
     g.restore();
 
     // شريط صحة للوحدات الكبيرة
-    if ((u.type === 'ogre' || u.type === 'titan') && u.hp < u.maxHp && !u.dying) {
+    if (u.type === 'titan' && u.hp < u.maxHp && !u.dying) {
       const w = 46 * s, h = 6;
       g.fillStyle = 'rgba(0,0,0,.55)';
       g.fillRect(u.x - w / 2, u.y - (u.type === 'titan' ? 150 : 96) * s, w, h);
@@ -1165,7 +1641,7 @@
       g.textAlign = 'center';
       g.lineWidth = 4;
       g.strokeStyle = 'rgba(0,0,0,.75)';
-      const yy = u.y - (u.type === 'titan' ? 172 : u.type === 'ogre' ? 112 : 84) * u.scale;
+      const yy = u.y - (u.type === 'titan' ? 172 : u.type === 'shield' ? 96 : 84) * u.scale;
       g.strokeText(u.owner, u.x, yy);
       g.fillStyle = '#fff';
       g.fillText(u.owner, u.x, yy);
@@ -1234,6 +1710,20 @@
 
     ctx.drawImage(bgCanvas, 0, 0);
 
+    // حفر وأثر احتراق
+    if (state.craters.length) {
+      for (let i = 0; i < state.craters.length; i++) {
+        const c = state.craters[i];
+        ctx.globalAlpha = c.a;
+        ctx.fillStyle = '#1d160f';
+        ctx.beginPath(); ctx.ellipse(c.x, c.y, c.r, c.r * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = c.a * 0.6;
+        ctx.strokeStyle = '#0f0b07'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.ellipse(c.x, c.y, c.r * 1.05, c.r * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
     // القلعتان
     [1, 2].forEach((team) => {
       const spr = castleSprites[team][castleStage(team)];
@@ -1254,14 +1744,52 @@
       }
     });
 
+    // نيران أقسام القلعة المتضررة
+    [1, 2].forEach((team) => {
+      const dmg = 1 - state.teams[team].hp / CASTLE_HP;
+      if (dmg < 0.28) return;
+      const n = dmg > 0.7 ? 3 : dmg > 0.45 ? 2 : 1;
+      const cx = FIELD.castleX[team];
+      for (let i = 0; i < n; i++) {
+        const fx = cx + (i - (n - 1) / 2) * 92;
+        const fy = FIELD.castleBaseY - 300 - i * 60;
+        const fl = 0.6 + Math.sin(t * 9 + i * 2.1) * 0.25;
+        const hgt = 60 + fl * 40;
+        ctx.globalAlpha = 0.7;
+        const grd = ctx.createRadialGradient(fx, fy, 4, fx, fy, hgt * 1.6);
+        grd.addColorStop(0, 'rgba(255,170,60,.5)');
+        grd.addColorStop(1, 'rgba(255,120,30,0)');
+        ctx.fillStyle = grd;
+        ctx.fillRect(fx - hgt * 1.6, fy - hgt * 1.6, hgt * 3.2, hgt * 3.2);
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = '#ff8a2b';
+        ctx.beginPath(); ctx.moveTo(fx - 16, fy); ctx.quadraticCurveTo(fx - 6, fy - hgt, fx, fy - hgt * 1.25);
+        ctx.quadraticCurveTo(fx + 8, fy - hgt * 0.8, fx + 16, fy); ctx.fill();
+        ctx.fillStyle = '#ffd479';
+        ctx.beginPath(); ctx.moveTo(fx - 8, fy); ctx.quadraticCurveTo(fx - 2, fy - hgt * 0.7, fx, fy - hgt * 0.85);
+        ctx.quadraticCurveTo(fx + 4, fy - hgt * 0.55, fx + 8, fy); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    });
+
     // الوحدات مرتّبة حسب العمق
     const sorted = state.units.slice().sort((a, b) => a.y - b.y);
     for (let i = 0; i < sorted.length; i++) drawUnit(ctx, sorted[i], t);
     drawLabels(ctx);
     drawProjectiles(ctx);
+    drawStrikes(ctx, t);
     drawParticles(ctx);
+    if (overlayCanvas) ctx.drawImage(overlayCanvas, 0, 0);
 
     // العد التنازلي
+    // وميض الانفجارات
+    if (state.flash > 0) {
+      ctx.globalAlpha = Math.min(0.62, state.flash * 0.5);
+      ctx.fillStyle = '#fff6e2';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
+
     if (state.phase === 'countdown') {
       const n = Math.ceil(state.countdown);
       const k = 1 - (state.countdown % 1);
@@ -1313,7 +1841,8 @@
       const div = document.createElement('div');
       div.className = 'gift-card';
       const unitName = g.effect === 'heal' ? 'علاج' : g.effect === 'speed' ? 'تسريع'
-        : (UNITS[g.unit] ? UNITS[g.unit].name : '');
+        : (g.strike && g.strike !== 'none' && STRIKES[g.strike] ? STRIKES[g.strike].name
+        : (UNITS[g.unit] ? UNITS[g.unit].name : ''));
       const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = g.icon || '🎁';
       const txt = document.createElement('span'); txt.className = 'txt';
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = g.name;
@@ -1400,9 +1929,25 @@
       pumpSpawns();
       updateCombat(dt);
       updateProjectiles(dt);
+      updateStrikes(dt);
     }
     updateParticles(dt);
+    if (state.flash > 0) state.flash = Math.max(0, state.flash - dt * 3.2);
     if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 26);
+
+    // شرر من أقسام القلعة المحترقة
+    if ((state.phase === 'running' || state.phase === 'result') && Math.random() < dt * 10) {
+      [1, 2].forEach((team) => {
+        const dmg = 1 - state.teams[team].hp / CASTLE_HP;
+        if (dmg > 0.28 && state.particles.length < 380) {
+          state.particles.push({
+            x: FIELD.castleX[team] + rand(-90, 90), y: FIELD.castleBaseY - rand(300, 520),
+            vx: rand(-18, 18), vy: rand(-70, -30), life: rand(0.6, 1.3), max: 1.3,
+            color: Math.random() < 0.5 ? '#ffb347' : '#ff7a2b', size: rand(2, 5), grav: -30
+          });
+        }
+      });
+    }
 
     // دخان القلاع المتضررة
     if ((state.phase === 'running' || state.phase === 'result') && Math.random() < dt * 12) {
@@ -1418,13 +1963,13 @@
     }
   }
 
-  let fpsAcc = 0, fpsN = 0, fpsVal = 60;
+  let fpsAcc = 0, fpsN = 0, fpsVal = 60, frozen = false;
   function loop() {
     const t = performance.now() / 1000;
     let dt = clamp(t - lastT, 0, 0.06);
     lastT = t;
     state.time += dt;
-    const sdt = dt * state.speed;
+    const sdt = frozen ? 0 : dt * state.speed;
     step(sdt);
     drawScene(t);
     fpsAcc += dt; fpsN++;
@@ -1507,11 +2052,11 @@
       handleGift({ user: 'نور', giftId: 'titan', team: 1 });
       handleGift({ user: 'سارة', giftId: 'g500', team: 1 });
       handleGift({ user: 'زينب', giftId: 'g500', team: 2 });
-      handleGift({ user: 'حيدر', giftId: 'ogre', team: 2 });
+      handleGift({ user: 'حيدر', giftId: 'g2000', team: 2 });
       handleGift({ user: 'علي', giftId: 'g1000', team: 2 });
       handleGift({ user: 'مصطفى', giftId: 'g100', team: 2 });
       handleGift({ user: 'آية', giftId: 'g200', team: 1 });
-      handleGift({ user: 'يوسف', giftId: 'ogre', team: 1 });
+      handleGift({ user: 'يوسف', giftId: 'g3000', team: 1 });
       this.fastForward(16);
     },
     getMapping: () => state.mapping,
@@ -1526,6 +2071,19 @@
     },
     getState: () => state,
     toggleDemo,
+    launchStrike: (kind, team) => launchStrike(team || 1, kind),
+    freeze: () => { frozen = true; },
+    unfreeze: () => { frozen = false; },
+    debugStrike(kinds, team, ff) {
+      if (state.phase === 'idle' || state.phase === 'result') {
+        startRound(120); state.phase = 'running'; state.countdown = 0; state.timeLeft = 120;
+      }
+      const list = String(kinds || 'missile').split(',');
+      list.forEach((k, i) => launchStrike(team === 2 ? 2 : (1 + (i % 2)), k.trim()));
+      this.fastForward(Number(ff || 0));
+      return state.strikes.map((s) => s.kind + '@' + s.t.toFixed(2));
+    },
+    get strikeCount() { return state.strikes.length; },
     get fps() { return fpsVal; },
     get unitCount() { return state.units.length; }
   };
@@ -1559,6 +2117,8 @@
   Sfx.init();
   buildBackground();
   buildCastleSprites();
+  buildStrikeSprites();
+  buildOverlay();
   renderGiftBar();
   renderFeed();
   fit();
