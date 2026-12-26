@@ -106,8 +106,8 @@ html,body{margin:0;padding:0;height:100%;background:#05080d;overflow:hidden;font
 /* ---------------- شاشة النتيجة ---------------- */
 #result{
   position:absolute;inset:0;display:grid;place-items:center;
-  background:radial-gradient(circle at 50% 40%,rgba(10,20,32,.72),rgba(3,6,10,.92));
-  backdrop-filter:blur(3px);z-index:20;
+  background:radial-gradient(circle at 50% 40%,rgba(10,20,32,.55),rgba(3,6,10,.82));
+  backdrop-filter:blur(1.5px);z-index:20;
   transition:opacity .4s ease;
 }
 #result.hidden{opacity:0;pointer-events:none}
