@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل الإضافة إلى OBS و TikTok LIVE Studio — معركة القلعة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0f15;color:#e8eef6;font-family:'Cairo','Segoe UI',Tahoma,sans-serif;line-height:1.9}
+main{max-width:860px;margin:0 auto;padding:34px 22px 70px}
+h1{font-size:30px;margin:0 0 6px}
+h1 b{color:#ffd479}
+.sub{color:#8ea0b4;font-size:15px;margin-bottom:26px}
+h2{font-size:21px;margin:34px 0 10px;color:#ffd479}
+h3{font-size:17px;margin:20px 0 6px;color:#cfe0f0}
+p,li{font-size:16px}
+ol,ul{padding-inline-start:22px}
+code{background:#131c26;border:1px solid #22303d;border-radius:6px;padding:2px 7px;font-size:14px;direction:ltr;display:inline-block}
+.box{background:#101820;border:1px solid #22303d;border-radius:14px;padding:16px 18px;margin:14px 0}
+.box.gold{border-color:#5a4a22;background:#171307}
+.box.warn{border-color:#5a2622;background:#170b0a}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+th,td{border-bottom:1px solid #1b2631;padding:8px 6px;text-align:right}
+th{color:#8ea0b4;font-size:13px}
+a{color:#7fd0ff}
+</style>
+</head>
+<body>
+<main>
+  <h1>معركة القلعة <b>— دليل التشغيل</b></h1>
+  <div class="sub">لعبة بث مباشر لمتابعي تيك توك: قلعتان، جيشان، وهدايا تتحوّل إلى جنود ووحوش.</div>
+
+  <div class="box gold">
+    <b>الروابط:</b><br>
+    شاشة اللعبة (هذا ما يظهر في البث): <code>index.html</code><br>
+    لوحة التحكم (للمذيع فقط): <code>panel.html</code><br>
+    افتح اللوحة من زر «لوحة التحكم» أسفل شاشة اللعبة، أو من نفس المجلد.
+  </div>
+
+  <h2>1) تشغيل جولة سريعة</h2>
+  <ol>
+    <li>افتح <b>لوحة التحكم</b> في نافذة، وشاشة اللعبة في نافذة أخرى (أو في OBS).</li>
+    <li>اكتب مدة الجولة (مثلاً 180 ثانية) واضغط <b>بدء الجولة</b>.</li>
+    <li>أضف مشاهدين يدوياً بالاسم، أو أرسل هدايا محاكاة: اختر الهدية والفريق واضغط إرسال.</li>
+    <li>لتجربة سريعة بدون تحكم يدوي: زر <b>العرض التلقائي</b> في اللوحة، أو افتح اللعبة مع <code>?demo=1</code>.</li>
+  </ol>
+
+  <h2>2) الإضافة إلى OBS (كمصدر متصفح)</h2>
+  <ol>
+    <li>في OBS: <b>المشهد</b> ← <b>المصادر</b> ← <b>+</b> ← <b>Browser</b> (متصفح).</li>
+    <li>الاسم: <code>Castle Battle</code>.</li>
+    <li>الرابط: ضع رابط <code>index.html</code> الكامل (مثال <code>https://mellad-anesthesia.github.io/castle-battle/</code>).</li>
+    <li>العرض: <code>1080</code> — الارتفاع: <code>1920</code>.</li>
+    <li>أزل علامة <b>Shutdown source when not visible</b> حتى لا تُصفَّر الجولة عند تبديل المشهد.</li>
+    <li>أزل علامة <b>Refresh browser when scene becomes active</b> لنفس السبب.</li>
+    <li>اترك <b>Control audio via OBS</b> مفعّلاً لتسمع مؤثرات اللعبة في البث.</li>
+  </ol>
+  <div class="box">
+    اللعبة مصمّمة على مقاس <b>1080×1920</b> وتتوسّط الشاشة تلقائياً، فإذا كبّرت النافذة أو غيّرت مقاسها
+    ستبقى النسب صحيحة بدون أي إعداد إضافي.
+  </div>
+
+  <h2>3) الإضافة إلى TikTok LIVE Studio</h2>
+  <ol>
+    <li>افتح <b>TikTok LIVE Studio</b> واختر بثاً عمودياً (Vertical / 1080×1920).</li>
+    <li>من قائمة <b>المصادر</b> اختر <b>إضافة مصدر</b> ← <b>Browser / متصفح</b> (اسمها يختلف قليلاً بين الإصدارات).</li>
+    <li>الصق رابط اللعبة، واضبط المقاس <code>1080×1920</code>، ثم <b>ملء الشاشة</b> (Fit / Full).</li>
+    <li>ضع مصدر الكاميرا فوق اللعبة إن أردت ظهورك، وقلّل حجمه أو اجعله دائرة صغيرة في زاوية.</li>
+    <li>تأكد أن صوت المصدر غير مكتوم لتصل مؤثرات الهدايا والمعارك إلى المشاهدين.</li>
+  </ol>
+  <div class="box warn">
+    <b>مهم:</b> هذه النسخة <b>غير مرتبطة بتيك توك</b> ولا تقرأ الشات أو الهدايا الحقيقية.
+    كل الأحداث تُرسل من لوحة التحكم (محاكاة). ربط الهدايا الحقيقية خطوة لاحقة، ومكانها في الكود
+    جاهز ومُعلَّم: ملف <code>live-source.js</code>.
+  </div>
+
+  <h2>4) كيف تعمل الهدايا</h2>
+  <table>
+    <tr><th>الهدية</th><th>ما تفعله (افتراضي)</th></tr>
+    <tr><td>🌹 وردة — 1</td><td>4 جنود مشاة</td></tr>
+    <tr><td>🎁 هدية 100</td><td>14 جندي مشاة</td></tr>
+    <tr><td>🏹 هدية 200</td><td>10 رماة (يضربون من بعيد)</td></tr>
+    <tr><td>🐎 هدية 500</td><td>7 فرسان (سريعون وأقوياء)</td></tr>
+    <tr><td>🏰 هدية 1000</td><td>4 منجنيقات (قذائف تُصيب مجموعة)</td></tr>
+    <tr><td>👹 غول 2000</td><td>غول واحد ضخم بطيء وضرباته ثقيلة</td></tr>
+    <tr><td>👑 تيتان 5000</td><td>تيتان واحد: أقوى وحدة في اللعبة</td></tr>
+    <tr><td>💚 علاج 300</td><td>يعيد 20% من صحة قلعة فريقك</td></tr>
+    <tr><td>⚡ سرعة 400</td><td>تسريع جيش فريقك 25 ثانية</td></tr>
+  </table>
+  <p>كل هذا قابل للتعديل من <b>جدول الهدايا</b> في اللوحة: الاسم، السعر، الوحدة، العدد، والتأثير.</p>
+
+  <h2>5) نصائح للبث</h2>
+  <ul>
+    <li>اترك «اكتب رقم 1 / اكتب رقم 2» ظاهراً دائماً — هي التي تجلب الانضمامات.</li>
+    <li>الجولة القصيرة (90–150 ثانية) تُبقي الحماس أعلى من الطويلة.</li>
+    <li>بعد ظهور النتيجة تبدأ الجولة التالية تلقائياً بعد 12 ثانية، أو ابدأها يدوياً من اللوحة.</li>
+    <li>لو أردت الصمت: زر الصوت في أسفل يسار شاشة اللعبة.</li>
+  </ul>
+
+  <h2>6) الأصوات</h2>
+  <p>مؤثرات قصيرة (هدية، تلاحم، ضربة قلعة، فوز، انضمام) مولّدة خصيصاً لهذا المشروع ومرخّصة CC0،
+  مولّدها في <code>tools/make-sfx.py</code>. التفاصيل في <code>README.md</code>.</p>
+
+  <p style="margin-top:36px;color:#8ea0b4;font-size:14px">@tarikh_bibasat1 — معركة القلعة</p>
+</main>
+</body>
+</html>
