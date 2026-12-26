@@ -140,9 +140,48 @@ def join():
     return np.concatenate([a, b]) * 0.7
 
 
+# ------------------------------------------------------- boom: انفجار كبير
+def boom():
+    dur = 1.30
+    t = t_axis(dur)
+    out = sweep(95, 26, dur, 0.34) * 1.0
+    out += 0.85 * lowpass(noise(dur, 0.22, 21), 0.012)
+    out += 0.35 * lowpass(noise(dur, 0.5, 23), 0.004)
+    out += 0.25 * highpass(noise(dur, 0.02, 25), 0.5)
+    # هبّة هواء بعد الانفجار
+    air = lowpass(noise(dur, 0.6, 27), 0.006)
+    out += 0.3 * air * np.minimum(1, t / 0.08)
+    return out
+
+
+# --------------------------------------------------------- jet: مرور طائرة
+def jet():
+    dur = 1.10
+    t = t_axis(dur)
+    # ضجيج نفاث يتغيّر لونه مع الزمن + انحراف ترددي
+    n = noise(dur, 3.0, 31)
+    body = lowpass(n, 0.10) * 0.9 + lowpass(n, 0.03) * 0.7
+    whine = np.sin(2 * np.pi * np.cumsum(1800 - 1100 * (t / dur)) / SR) * 0.12
+    shape = np.exp(-((t - dur * 0.45) ** 2) / (2 * (dur * 0.22) ** 2))
+    return (body * 1.6 + whine) * shape
+
+
+# ------------------------------------------------------- rocket: رشقة صاروخ
+def rocket():
+    dur = 0.75
+    t = t_axis(dur)
+    out = sweep(900, 260, dur, 0.28) * 0.9
+    out += 0.5 * highpass(noise(dur, 0.09, 41), 0.35)
+    out += 0.45 * lowpass(noise(dur, 0.3, 43), 0.02)
+    return out
+
+
 if __name__ == '__main__':
     save('gift', gift())
     save('clash', clash())
     save('hit', hit())
     save('win', win())
     save('join', join())
+    save('boom', boom())
+    save('jet', jet())
+    save('rocket', rocket())
