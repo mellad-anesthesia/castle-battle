@@ -44,15 +44,26 @@ td input,td select{width:100%;padding:6px 8px;font-size:14px}
 .teamchip{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:13px;padding:3px 10px;border-radius:999px}
 .t1{background:#12301c;color:#8ff0b0}
 .t2{background:#33110f;color:#ffb0a6}
+.warnbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#3a1a12;border:1px solid #8a4426;color:#ffd3bc;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px;font-weight:700;line-height:1.7}
+.warnbar b{color:#ffb08a}
+.warnbar .txt{flex:1;min-width:200px}
+[hidden]{display:none!important}
+.note{font-size:13px;font-weight:800;color:#7ef0a2;margin-top:8px;min-height:18px}
+.pill.bad{color:#ffb0a6;border-color:#7a3b22;background:#2a120d}
 </style>
 </head>
 <body>
 <header>
   <h1>لوحة تحكم <span>معركة القلعة</span></h1>
-  <span class="pill" id="statusPill">غير متصل باللعبة</span>
-  <a class="btn ghost" href="index.html" target="_blank" rel="noopener">فتح شاشة اللعبة ↗</a>
+  <span class="pill" id="statusPill">جارٍ فحص الاتصال…</span>
+  <button class="btn gold" id="openGame">فتح شاشة اللعبة ↗</button>
   <a class="btn ghost" href="guide.html" target="_blank" rel="noopener">دليل OBS ↗</a>
 </header>
+
+<div class="warnbar" id="warnBar" hidden>
+  <span class="txt"><b>اللعبة غير مفتوحة في هذا المتصفح.</b> أوامر اللوحة (بدء الجولة، الهدايا) لا تصل إلا إذا كانت صفحة اللعبة مفتوحة في تبويب آخر من نفس المتصفح — أو موضوعة كمصدر متصفح في OBS.</span>
+  <button class="btn green" id="openGame2">افتح اللعبة الآن</button>
+</div>
 
 <div class="grid">
 
@@ -67,6 +78,7 @@ td input,td select{width:100%;padding:6px 8px;font-size:14px}
       <button class="btn green" id="btnStart">▶ بدء الجولة</button>
       <button class="btn red" id="btnEnd">■ إنهاء الجولة</button>
     </div>
+    <div class="note" id="startNote"></div>
     <div class="row">
       <label>سرعة العرض</label>
       <button class="btn ghost spd" data-s="1">×1</button>
@@ -168,9 +180,55 @@ const DEFAULT_MAP = [
 ];
 const UNIT_NAMES = { infantry:'جندي', archer:'رامي', cavalry:'فارس', siege:'منجنيق', ogre:'غول', titan:'تيتان', none:'—' };
 
+const CMD_KEY = 'tarikh-battle:cmd:v1';
+const BEAT_KEY = 'tarikh-battle:beat:v1';
 let ch = null;
 try { ch = new BroadcastChannel(CH); } catch (e) {}
-const send = (msg) => { if (ch) ch.postMessage(msg); };
+let seq = 0;
+try { seq = Number(localStorage.getItem('tarikh-battle:seq') || 0) || 0; } catch (e) {}
+
+/* كل أمر يُخزَّن أيضاً في localStorage — تصل الأوامر حتى لو كانت صفحة اللعبة
+   في الخلفية أو المتصفح لا يدعم BroadcastChannel. */
+const send = (msg) => {
+  seq += 1;
+  try { localStorage.setItem('tarikh-battle:seq', String(seq)); } catch (e) {}
+  try {
+    let q = [];
+    const raw = localStorage.getItem(CMD_KEY);
+    if (raw) { const a = JSON.parse(raw); if (Array.isArray(a)) q = a; }
+    q.push({ seq: seq, ts: Date.now(), msg: msg });
+    if (q.length > 40) q = q.slice(-40);
+    localStorage.setItem(CMD_KEY, JSON.stringify(q));
+  } catch (e) {}
+  if (ch) { try { ch.postMessage(Object.assign({ _seq: seq }, msg)); } catch (e) {} }
+};
+
+/* ---------------- فحص اتصال اللعبة ---------------- */
+let connected = false;
+function renderConn() {
+  const pill = $('statusPill');
+  if (connected) {
+    pill.classList.add('live'); pill.classList.remove('bad');
+    pill.textContent = 'متصل باللعبة ✓';
+    $('warnBar').hidden = true;
+  } else {
+    pill.classList.remove('live'); pill.classList.add('bad');
+    pill.textContent = 'اللعبة غير مفتوحة ⚠';
+    $('warnBar').hidden = false;
+  }
+}
+let renderedOnce = false;
+function checkConn() {
+  let beat = 0;
+  try { beat = Number(localStorage.getItem(BEAT_KEY) || 0) || 0; } catch (e) {}
+  const live = (Date.now() - beat) < 4000;
+  if (live !== connected || !renderedOnce) { connected = live; renderedOnce = true; renderConn(); }
+}
+function openGameTab() {
+  const w = window.open('index.html', '_blank');
+  if (!w) $('startNote').textContent = 'المتصفح منع فتح النافذة — افتح صفحة اللعبة من زر «فتح شاشة اللعبة».';
+  return w;
+}
 const $ = (id) => document.getElementById(id);
 
 /* ---------------- جدول الهدايا ---------------- */
@@ -247,7 +305,14 @@ function saveMapping() {
 
 /* ---------------- الأزرار ---------------- */
 $('btnStart').addEventListener('click', () => {
-  send({ t: 'control', cmd: 'startRound', payload: { duration: Number($('dur').value) || 180 } });
+  const dur = Number($('dur').value) || 180;
+  send({ t: 'control', cmd: 'startRound', payload: { duration: dur } });
+  if (connected) {
+    $('startNote').textContent = 'أمر البدء أُرسل للعبة ✓ (' + dur + ' ثانية)';
+  } else {
+    openGameTab();
+    $('startNote').textContent = 'اللعبة كانت مغلقة — فتحناها والجولة ستبدأ تلقائياً عند تحميلها.';
+  }
 });
 $('btnEnd').addEventListener('click', () => send({ t: 'control', cmd: 'endRound' }));
 document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => {
@@ -327,6 +392,11 @@ if (ch) {
     }
   };
 }
+
+$('openGame').addEventListener('click', openGameTab);
+$('openGame2').addEventListener('click', openGameTab);
+checkConn();
+setInterval(checkConn, 800);
 
 renderTable();
 fillGiftSelect();
