@@ -144,6 +144,7 @@ td input,td select{width:100%;padding:6px 8px;font-size:14px}
           <th>اسم الهدية</th>
           <th style="width:110px">سعر (كوين)</th>
           <th style="width:170px">الوحدة</th>
+          <th style="width:180px">أو ضربة</th>
           <th style="width:90px">العدد</th>
           <th style="width:150px">تأثير إضافي</th>
           <th style="width:50px"></th>
@@ -166,19 +167,27 @@ td input,td select{width:100%;padding:6px 8px;font-size:14px}
 
 <script>
 const CH = 'tarikh-battle-v1';
-const KEY = 'tarikh-battle:mapping:v1';
+const KEY = 'tarikh-battle:mapping:v2';
 const DEFAULT_MAP = [
-  { id:'rose',  icon:'🌹', name:'وردة',        coins:1,    unit:'infantry', count:8,  effect:'none' },
-  { id:'g100',  icon:'🎁', name:'هدية 100',    coins:100,  unit:'infantry', count:30, effect:'none' },
-  { id:'g200',  icon:'🏹', name:'هدية 200',    coins:200,  unit:'archer',   count:16, effect:'none' },
-  { id:'g500',  icon:'🐎', name:'هدية 500',    coins:500,  unit:'cavalry',  count:12, effect:'none' },
-  { id:'g1000', icon:'🏰', name:'هدية 1000',   coins:1000, unit:'siege',    count:6,  effect:'none' },
-  { id:'ogre',  icon:'👹', name:'غول 2000',    coins:2000, unit:'ogre',     count:1,  effect:'none' },
-  { id:'titan', icon:'👑', name:'تيتان 5000',  coins:5000, unit:'titan',    count:1,  effect:'none' },
-  { id:'heal',  icon:'💚', name:'علاج القلعة', coins:300,  unit:'none',     count:0,  effect:'heal' },
-  { id:'speed', icon:'⚡', name:'سرعة الهجوم', coins:400,  unit:'none',     count:0,  effect:'speed' }
+  { id:'rose',   icon:'🌹', name:'وردة',            coins:1,     unit:'infantry', count:8,  effect:'none', strike:'none' },
+  { id:'g100',   icon:'🎁', name:'هدية 100',        coins:100,   unit:'infantry', count:30, effect:'none', strike:'none' },
+  { id:'g200',   icon:'🏹', name:'هدية 200',        coins:200,   unit:'archer',   count:16, effect:'none', strike:'none' },
+  { id:'g500',   icon:'🛡️', name:'هدية 500',        coins:500,   unit:'shield',   count:14, effect:'none', strike:'none' },
+  { id:'g1000',  icon:'🏰', name:'هدية 1000',       coins:1000,  unit:'siege',    count:6,  effect:'none', strike:'none' },
+  { id:'titan',  icon:'👑', name:'تيتان 5000',      coins:5000,  unit:'titan',    count:1,  effect:'none', strike:'none' },
+  { id:'g3000',  icon:'🚀', name:'صاروخ باليستي',   coins:3000,  unit:'none',     count:0,  effect:'none', strike:'missile' },
+  { id:'g2000',  icon:'💥', name:'قصف مدفعي',       coins:2000,  unit:'none',     count:0,  effect:'none', strike:'artillery' },
+  { id:'g2500',  icon:'🎆', name:'رشقات صاروخية',   coins:2500,  unit:'none',     count:0,  effect:'none', strike:'rockets' },
+  { id:'g3500',  icon:'🛰️', name:'صاروخ كروز',      coins:3500,  unit:'none',     count:0,  effect:'none', strike:'cruise' },
+  { id:'g4000',  icon:'✈️', name:'طائرة مقاتلة',    coins:4000,  unit:'none',     count:0,  effect:'none', strike:'jet' },
+  { id:'g4500',  icon:'🚁', name:'مروحية هجومية',   coins:4500,  unit:'none',     count:0,  effect:'none', strike:'heli' },
+  { id:'g6000',  icon:'🛩️', name:'قاذفة ثقيلة',     coins:6000,  unit:'none',     count:0,  effect:'none', strike:'bomber' },
+  { id:'g20000', icon:'☢️', name:'ضربة نووية',      coins:20000, unit:'none',     count:0,  effect:'none', strike:'nuke' },
+  { id:'heal',   icon:'💚', name:'علاج القلعة',     coins:300,   unit:'none',     count:0,  effect:'heal', strike:'none' },
+  { id:'speed',  icon:'⚡', name:'سرعة الهجوم',     coins:400,   unit:'none',     count:0,  effect:'speed', strike:'none' }
 ];
-const UNIT_NAMES = { infantry:'جندي', archer:'رامي', cavalry:'فارس', siege:'منجنيق', ogre:'غول', titan:'تيتان', none:'—' };
+const UNIT_NAMES = { infantry:'جندي', archer:'رامي', shield:'مشاة بالدروع', siege:'منجنيق', titan:'تيتان', none:'—' };
+const STRIKE_NAMES = { none:'—', artillery:'قصف مدفعي', rockets:'رشقات صاروخية', missile:'صاروخ باليستي', cruise:'صاروخ كروز', jet:'طائرة مقاتلة', heli:'مروحية هجومية', bomber:'قاذفة ثقيلة', nuke:'ضربة نووية ☢️' };
 
 const CMD_KEY = 'tarikh-battle:cmd:v1';
 const BEAT_KEY = 'tarikh-battle:beat:v1';
@@ -247,6 +256,7 @@ function renderTable() {
       '<td><input data-k="name"></td>' +
       '<td><input type="number" data-k="coins" min="0"></td>' +
       '<td><select data-k="unit"></select></td>' +
+      '<td><select data-k="strike"></select></td>' +
       '<td><input type="number" data-k="count" min="0"></td>' +
       '<td><select data-k="effect"><option value="none">—</option><option value="heal">علاج</option><option value="speed">سرعة</option></select></td>' +
       '<td><button class="btn ghost" style="padding:6px 10px" data-del="1">✕</button></td>';
@@ -260,6 +270,13 @@ function renderTable() {
       us.appendChild(o);
     });
     us.value = g.unit || 'none';
+    const ss = tr.querySelector('[data-k=strike]');
+    Object.keys(STRIKE_NAMES).forEach(k => {
+      const o = document.createElement('option');
+      o.value = k; o.textContent = STRIKE_NAMES[k];
+      ss.appendChild(o);
+    });
+    ss.value = g.strike || 'none';
     tr.querySelector('[data-k=count]').value = g.count || 0;
     tr.querySelector('[data-k=effect]').value = g.effect || 'none';
 
@@ -270,6 +287,7 @@ function renderTable() {
         name: tr.querySelector('[data-k=name]').value,
         coins: Number(tr.querySelector('[data-k=coins]').value) || 0,
         unit: tr.querySelector('[data-k=unit]').value,
+        strike: tr.querySelector('[data-k=strike]').value,
         count: Number(tr.querySelector('[data-k=count]').value) || 0,
         effect: tr.querySelector('[data-k=effect]').value
       };
@@ -291,7 +309,9 @@ function fillGiftSelect() {
   mapping.forEach(g => {
     const o = document.createElement('option');
     o.value = g.id;
-    o.textContent = (g.icon || '🎁') + ' ' + g.name + ' — ' + g.coins + ' 🪙';
+    const what = (g.strike && g.strike !== 'none') ? ' ⚔️'
+      : (g.unit && g.unit !== 'none' ? (' · ' + (UNIT_NAMES[g.unit] || '') + ' ×' + (g.count || 0)) : '');
+    o.textContent = (g.icon || '🎁') + ' ' + g.name + ' — ' + g.coins + ' 🪙' + what;
     sel.appendChild(o);
   });
   if (cur) sel.value = cur;
@@ -340,7 +360,7 @@ $('send1').addEventListener('click', () => sendGift(1));
 $('send2').addEventListener('click', () => sendGift(2));
 
 $('addRow').addEventListener('click', () => {
-  mapping.push({ id: 'g' + Date.now(), icon: '🎁', name: 'هدية جديدة', coins: 50, unit: 'infantry', count: 5, effect: 'none' });
+  mapping.push({ id: 'g' + Date.now(), icon: '🎁', name: 'هدية جديدة', coins: 50, unit: 'infantry', strike: 'none', count: 5, effect: 'none' });
   renderTable(); fillGiftSelect();
 });
 $('saveMap').addEventListener('click', saveMapping);
