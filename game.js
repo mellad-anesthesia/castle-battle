@@ -34,12 +34,12 @@
 
   // أنواع الوحدات: كل نوع له شكل وسلوك مختلف
   const UNITS = {
-    infantry: { key: 'infantry', name: 'جندي', hp: 520, dmg: 12, speed: 62, range: 46, cd: 0.55, scale: 1.00, castle: 1.6, kind: 'melee' },
-    archer:   { key: 'archer',   name: 'رامي', hp: 260, dmg: 17, speed: 50, range: 300, cd: 1.45, scale: 0.95, castle: 0.8, kind: 'ranged', proj: 'arrow' },
-    cavalry:  { key: 'cavalry',  name: 'فارس', hp: 720, dmg: 24, speed: 108, range: 56, cd: 0.5,  scale: 1.02, castle: 2.0, kind: 'melee' },
-    siege:    { key: 'siege',    name: 'منجنيق', hp: 1100, dmg: 55, speed: 26, range: 340, cd: 3.2, scale: 0.95, castle: 4.0, kind: 'ranged', proj: 'boulder', splash: 85 },
-    ogre:     { key: 'ogre',     name: 'غول', hp: 2400, dmg: 52, speed: 40, range: 60, cd: 0.95, scale: 1.25, castle: 5.0, kind: 'melee' },
-    titan:    { key: 'titan',    name: 'تيتان', hp: 6500, dmg: 130, speed: 34, range: 76, cd: 0.85, scale: 1.55, castle: 9.0, kind: 'melee', splash: 100 }
+    infantry: { key: 'infantry', name: 'جندي', hp: 520, dmg: 12, speed: 62, range: 46, cd: 0.55, scale: 1.08, castle: 1.6, kind: 'melee' },
+    archer:   { key: 'archer',   name: 'رامي', hp: 260, dmg: 17, speed: 50, range: 300, cd: 1.45, scale: 1.02, castle: 0.8, kind: 'ranged', proj: 'arrow' },
+    cavalry:  { key: 'cavalry',  name: 'فارس', hp: 720, dmg: 24, speed: 108, range: 56, cd: 0.5,  scale: 1.38, castle: 2.0, kind: 'melee' },
+    siege:    { key: 'siege',    name: 'منجنيق', hp: 1100, dmg: 55, speed: 26, range: 340, cd: 3.2, scale: 1.05, castle: 4.0, kind: 'ranged', proj: 'boulder', splash: 85 },
+    ogre:     { key: 'ogre',     name: 'غول', hp: 2400, dmg: 52, speed: 40, range: 60, cd: 0.95, scale: 1.38, castle: 5.0, kind: 'melee' },
+    titan:    { key: 'titan',    name: 'تيتان', hp: 6500, dmg: 130, speed: 34, range: 76, cd: 0.85, scale: 1.62, castle: 9.0, kind: 'melee', splash: 100 }
   };
 
   const CASTLE_HP = 60000;
@@ -434,6 +434,12 @@
         if (distGate > 6) {
           u.x += u.dir * def.speed * boost * dt;
           u.moving = true;
+          if (u.type === 'cavalry' && Math.random() < dt * 6 && state.particles.length < 260) {
+            state.particles.push({
+              x: u.x - u.dir * 18, y: u.y - 2, vx: -u.dir * rand(10, 40), vy: rand(-24, -6),
+              life: rand(0.35, 0.7), max: 0.7, color: 'rgba(198,180,140,.55)', size: rand(3, 6), grav: -6
+            });
+          }
         } else {
           u.moving = false;
           u.cd -= dt;
@@ -921,35 +927,76 @@
   }
 
   function drawCavalry(g, u, t, T) {
-    const gallop = u.moving ? Math.sin(t * 13 + u.phase) : 0;
-    // حصان
-    g.fillStyle = '#6b4a30';
-    roundRect(g, -20, -30, 40, 17, 8); g.fill();
-    g.fillStyle = '#5a3d27';
-    g.beginPath(); g.ellipse(18, -34, 8, 9, -0.35, 0, Math.PI * 2); g.fill(); // رأس
-    g.beginPath(); g.ellipse(22, -40, 6, 4, 0.2, 0, Math.PI * 2); g.fill(); // أنف
-    g.fillStyle = '#4a3220';
-    g.fillRect(-16, -18, 4, 18 + gallop * 2);
-    g.fillRect(-6, -18, 4, 18 - gallop * 2);
-    g.fillRect(8, -18, 4, 18 + gallop * 2);
-    g.fillRect(14, -18, 4, 18 - gallop * 2);
-    g.beginPath(); g.moveTo(-20, -28); g.lineTo(-30, -18 + gallop * 3); g.lineTo(-18, -22); g.closePath(); g.fill();
-    // فارس
-    g.fillStyle = T.main;
-    roundRect(g, -8, -52, 15, 22, 5); g.fill();
-    g.fillStyle = SKIN;
-    g.beginPath(); g.arc(-1, -58, 6.5, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#c3cad2';
-    g.beginPath(); g.arc(-1, -59, 7.5, Math.PI, Math.PI * 2); g.fill();
-    g.fillStyle = T.trim; g.fillRect(-8.5, -60, 15, 2.5);
-    // رمح
-    g.strokeStyle = '#6b4a2a'; g.lineWidth = 2.6;
-    g.beginPath(); g.moveTo(2, -50); g.lineTo(26, -72); g.stroke();
-    g.fillStyle = '#dfe6ec';
-    g.beginPath(); g.moveTo(26, -72); g.lineTo(32, -80); g.lineTo(22, -76); g.closePath(); g.fill();
-    // درع
+    const gallop = u.moving ? Math.sin(t * 12 + u.phase) : 0;
+    const bob = u.moving ? Math.abs(Math.sin(t * 12 + u.phase)) * 2.6 : 0;
+    g.save();
+    g.translate(0, -bob);
+    if (u.moving) g.rotate(-0.05 + gallop * 0.02);
+
+    g.strokeStyle = '#3f2a19';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(-24, -30);
+    g.quadraticCurveTo(-34, -24 + gallop * 3, -30, -14 + gallop * 4);
+    g.stroke();
+
+    g.fillStyle = '#7b5230';
+    roundRect(g, -26, -34, 48, 20, 10); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.16)';
+    roundRect(g, -26, -22, 48, 8, 6); g.fill();
+
+    g.fillStyle = '#8a5c36';
+    g.beginPath();
+    g.moveTo(14, -32); g.lineTo(26, -50); g.lineTo(34, -48); g.lineTo(26, -30); g.closePath(); g.fill();
+    g.beginPath();
+    g.ellipse(31, -52, 9, 6.5, -0.25, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(27, -57); g.lineTo(29, -64); g.lineTo(32, -58); g.closePath(); g.fill();
+    g.fillStyle = '#1b120a';
+    g.beginPath(); g.arc(34, -53, 1.6, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#3f2a19'; g.lineWidth = 2.6;
+    g.beginPath(); g.moveTo(16, -33); g.lineTo(26, -49); g.stroke();
+
+    const legs = [[-18, 1], [-8, -1], [8, -1], [16, 1]];
+    for (let i = 0; i < legs.length; i++) {
+      const lx = legs[i][0], ph = legs[i][1];
+      const sw = Math.sin(t * 12 + u.phase + ph * 1.6) * (u.moving ? 6 : 0);
+      g.save();
+      g.translate(lx, -16);
+      g.rotate(sw * 0.09);
+      g.fillStyle = '#5c3d24';
+      g.fillRect(-2.6, 0, 5.2, 16);
+      g.fillStyle = '#2b1c10';
+      g.fillRect(-3.4, 13, 6.8, 4);
+      g.restore();
+    }
+
     g.fillStyle = T.dark;
-    g.beginPath(); g.ellipse(-8, -44, 6, 9, 0, 0, Math.PI * 2); g.fill();
+    roundRect(g, -10, -40, 22, 10, 4); g.fill();
+
+    g.fillStyle = T.main;
+    roundRect(g, -8, -62, 16, 24, 6); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.18)';
+    g.fillRect(-8, -58, 16, 3);
+    g.fillStyle = T.main;
+    roundRect(g, 2, -58, 12, 6, 3); g.fill();
+    g.fillStyle = SKIN;
+    g.beginPath(); g.arc(-1, -68, 7, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#c3cad2';
+    g.beginPath(); g.arc(-1, -69, 8.2, Math.PI, Math.PI * 2); g.fill();
+    g.fillStyle = T.trim;
+    g.fillRect(-9, -70, 16, 2.8);
+    g.fillStyle = T.main;
+    g.beginPath(); g.moveTo(-9, -69); g.lineTo(-14, -58); g.lineTo(-6, -62); g.closePath(); g.fill();
+
+    g.strokeStyle = '#6b4a2a'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-4, -50); g.lineTo(30, -84); g.stroke();
+    g.fillStyle = '#e4ebf1';
+    g.beginPath(); g.moveTo(30, -84); g.lineTo(37, -93); g.lineTo(26, -88); g.closePath(); g.fill();
+    g.fillStyle = T.dark;
+    g.beginPath(); g.ellipse(-9, -52, 5.5, 8, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = T.light; g.lineWidth = 1.4; g.stroke();
+
+    g.restore();
   }
 
   function drawSiege(g, u, t, T) {
@@ -1240,9 +1287,9 @@
       ctx.strokeText('بانتظار بدء الجولة', W / 2, H / 2 + 60);
       ctx.fillText('بانتظار بدء الجولة', W / 2, H / 2 + 60);
       ctx.font = '700 34px Cairo, Tahoma, sans-serif';
-      ctx.strokeText('من لوحة التحكم', W / 2, H / 2 + 120);
+      ctx.strokeText('اضغط «عرض تلقائي»', W / 2, H / 2 + 120);
       ctx.fillStyle = 'rgba(255,212,121,.9)';
-      ctx.fillText('من لوحة التحكم', W / 2, H / 2 + 120);
+      ctx.fillText('اضغط «عرض تلقائي»', W / 2, H / 2 + 120);
       ctx.restore();
     }
   }
@@ -1256,7 +1303,7 @@
     giftBar: $('giftBar'), feed: $('feed'),
     result: $('result'), resultTitle: $('resultTitle'), resultSub: $('resultSub'),
     top1: $('top1'), top2: $('top2'), topCoins1: $('topCoins1'), topCoins2: $('topCoins2'),
-    nextIn: $('nextIn'), soundBtn: $('soundBtn'),
+    nextIn: $('nextIn'), soundBtn: $('soundBtn'), demoBtn: $('demoBtn'),
     sup1: $('sup1'), sup2: $('sup2'), supC1: $('supC1'), supC2: $('supC2')
   };
 
@@ -1478,9 +1525,35 @@
       return state.units.map((u) => u.team + ':' + u.type + ':' + Math.round(u.x) + ':' + Math.round(u.hp));
     },
     getState: () => state,
+    toggleDemo,
     get fps() { return fpsVal; },
     get unitCount() { return state.units.length; }
   };
+
+  /* ------------------------------------------------ عرض تلقائي من الشاشة */
+  let demoTimer = null;
+  function toggleDemo() {
+    if (demoTimer) {
+      clearInterval(demoTimer);
+      demoTimer = null;
+      el.demoBtn.textContent = '▶ عرض تلقائي';
+      el.demoBtn.classList.remove('on');
+      return;
+    }
+    if (state.phase === 'idle') startRound(120);
+    el.demoBtn.textContent = '⏹ إيقاف العرض';
+    el.demoBtn.classList.add('on');
+    const names = (window.TarikhLive && window.TarikhLive.NAMES) || ['مشاهد'];
+    demoTimer = setInterval(() => {
+      const team = Math.random() < 0.5 ? 1 : 2;
+      const who = names[(Math.random() * names.length) | 0];
+      if (Math.random() < 0.4) handleJoin({ user: who, team });
+      else {
+        const g = state.mapping[(Math.random() * state.mapping.length) | 0];
+        handleGift({ user: who, giftId: g.id, team });
+      }
+    }, 1200);
+  }
 
   /* ------------------------------------------------------------- الإقلاع */
   Sfx.init();
@@ -1497,6 +1570,11 @@
   // تفعيل الصوت عند أول لمسة/نقرة
   const unlock = () => { Sfx.init(); Sfx.resume(); };
   ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => document.addEventListener(ev, unlock, { once: false }));
+  el.demoBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    Sfx.init(); Sfx.resume();
+    toggleDemo();
+  });
   el.soundBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     Sfx.init(); Sfx.resume();
