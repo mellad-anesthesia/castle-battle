@@ -1483,6 +1483,7 @@
   };
 
   /* ------------------------------------------------------------- الإقلاع */
+  Sfx.init();
   buildBackground();
   buildCastleSprites();
   renderGiftBar();
