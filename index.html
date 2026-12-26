@@ -90,6 +90,7 @@
     <footer id="bottomBar">
       <span class="brand">@tarikh_bibasat1</span>
       <span class="game-title">معركة القلعة</span>
+      <button class="panel-link demo" id="demoBtn">▶ عرض تلقائي</button>
       <a class="panel-link" id="panelLink" href="panel.html" target="_blank" rel="noopener">لوحة التحكم</a>
     </footer>
 
@@ -128,7 +129,7 @@
     Battle.startRound(params.has('dur') ? Number(params.get('dur')) : 120);
   }
   if (params.has('one')) {
-    const r = Battle.debugOne(Number(params.get('one')), params.get('type') || 'infantry', 8);
+    const r = Battle.debugOne(Number(params.get('one')), params.get('type') || 'infantry', Number(params.get('n') || 8));
     window.__DBG.textContent = 'ONE ' + JSON.stringify(r) + ' hp1=' + Math.round(Battle.getState().teams[1].hp) + ' hp2=' + Math.round(Battle.getState().teams[2].hp);
   }
   // وضع اختبار سريع: ?test=1 (جولة جارية مع جيوش جاهزة) و ?test=2 (+ تقدّم زمني)
