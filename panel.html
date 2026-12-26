@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم — معركة القلعة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1118;--card:#131c26;--card2:#0f1720;--line:#22303d;--gold:#ffd479;--green:#2fb85a;--red:#e2453b;--txt:#e8eef6;--muted:#8ea0b4}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#16283a,#080c11 60%);color:var(--txt);font-family:'Cairo','Segoe UI',Tahoma,sans-serif;padding:18px;min-height:100vh}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:24px;margin:0;font-weight:900}
+h1 span{color:var(--gold)}
+.pill{font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px;background:#1d2a36;border:1px solid var(--line);color:var(--muted)}
+.pill.live{color:#7ef0a2;border-color:#2f6b45;background:#12251a}
+a.btn,button.btn{font-family:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:12px;padding:11px 18px;font-size:15px;font-weight:800;cursor:pointer;background:#243443;color:var(--txt);transition:filter .15s}
+.btn:hover{filter:brightness(1.15)}
+.btn.gold{background:linear-gradient(180deg,#ffe3a3,#eeb03c);color:#101418}
+.btn.green{background:linear-gradient(180deg,#4ede86,#1f9a49);color:#06210f}
+.btn.red{background:linear-gradient(180deg,#ff8579,#c22c22);color:#2a0705}
+.btn.ghost{background:#1a2530;border:1px solid var(--line)}
+.btn.on{outline:2px solid var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:16px;margin:0 0 12px;font-weight:900;color:#cfe0f0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+label{font-size:13px;font-weight:700;color:var(--muted)}
+input,select{font-family:inherit;font-size:15px;font-weight:700;background:#0a1219;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+input[type=number]{width:100px}
+input:focus,select:focus{outline:2px solid #2f5d86}
+.wide{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;text-align:right;border-bottom:1px solid #1b2631}
+th{color:var(--muted);font-size:12px;font-weight:800}
+td input,td select{width:100%;padding:6px 8px;font-size:14px}
+.stat{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin:6px 0}
+.bar{height:10px;border-radius:8px;background:#0a1219;overflow:hidden;border:1px solid #1b2631}
+.bar i{display:block;height:100%}
+.b1 i{background:linear-gradient(90deg,#1f9a49,#5ee88d)}
+.b2 i{background:linear-gradient(90deg,#c22c22,#ff8a7d)}
+.hint{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}
+.teamchip{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:13px;padding:3px 10px;border-radius:999px}
+.t1{background:#12301c;color:#8ff0b0}
+.t2{background:#33110f;color:#ffb0a6}
+</style>
+</head>
+<body>
+<header>
+  <h1>لوحة تحكم <span>معركة القلعة</span></h1>
+  <span class="pill" id="statusPill">غير متصل باللعبة</span>
+  <a class="btn ghost" href="index.html" target="_blank" rel="noopener">فتح شاشة اللعبة ↗</a>
+  <a class="btn ghost" href="guide.html" target="_blank" rel="noopener">دليل OBS ↗</a>
+</header>
+
+<div class="grid">
+
+  <!-- الجولة -->
+  <section class="card">
+    <h2>الجولة</h2>
+    <div class="row">
+      <label for="dur">مدة الجولة (ثانية)</label>
+      <input id="dur" type="number" value="180" min="15" max="3600" step="5">
+    </div>
+    <div class="row">
+      <button class="btn green" id="btnStart">▶ بدء الجولة</button>
+      <button class="btn red" id="btnEnd">■ إنهاء الجولة</button>
+    </div>
+    <div class="row">
+      <label>سرعة العرض</label>
+      <button class="btn ghost spd" data-s="1">×1</button>
+      <button class="btn ghost spd" data-s="2">×2</button>
+      <button class="btn ghost spd" data-s="4">×4</button>
+    </div>
+    <div class="hint">السرعة تُسرّع المحاكاة فقط (للتجربة والعرض). للبث اتركها ×1.</div>
+  </section>
+
+  <!-- حالة مباشرة -->
+  <section class="card">
+    <h2>الحالة المباشرة</h2>
+    <div class="stat"><span>الوقت المتبقي</span><b id="stTime">—</b></div>
+    <div class="stat"><span>الفريق 1 <span class="teamchip t1">أخضر</span></span><b id="stC1">0 🪙</b></div>
+    <div class="bar b1"><i id="stH1" style="width:100%"></i></div>
+    <div class="stat"><span>وحدات الفريق 1</span><b id="stU1">0</b></div>
+    <div class="stat"><span>أكبر داعم — فريق 1</span><b id="stT1">—</b></div>
+    <div class="stat" style="margin-top:12px"><span>الفريق 2 <span class="teamchip t2">أحمر</span></span><b id="stC2">0 🪙</b></div>
+    <div class="bar b2"><i id="stH2" style="width:100%"></i></div>
+    <div class="stat"><span>وحدات الفريق 2</span><b id="stU2">0</b></div>
+    <div class="stat"><span>أكبر داعم — فريق 2</span><b id="stT2">—</b></div>
+  </section>
+
+  <!-- إضافة مشاهد -->
+  <section class="card">
+    <h2>إضافة مشاهد يدوياً</h2>
+    <div class="row">
+      <input id="viewerName" placeholder="اسم المشاهد" style="flex:1">
+    </div>
+    <div class="row">
+      <button class="btn green" id="join1">انضم للفريق 1</button>
+      <button class="btn red" id="join2">انضم للفريق 2</button>
+    </div>
+    <div class="hint">هذا يحاكي كتابة المشاهد «1» أو «2» في الشات.</div>
+  </section>
+
+  <!-- إرسال هدية -->
+  <section class="card">
+    <h2>إرسال هدية (محاكاة)</h2>
+    <div class="row"><input id="giftUser" placeholder="اسم المرسل" style="flex:1"></div>
+    <div class="row">
+      <select id="giftSelect" style="flex:1"></select>
+    </div>
+    <div class="row">
+      <label for="giftCount">عدد</label>
+      <input id="giftCount" type="number" value="1" min="1" max="99">
+      <button class="btn green" id="send1">إلى الفريق 1</button>
+      <button class="btn red" id="send2">إلى الفريق 2</button>
+    </div>
+    <div class="row">
+      <button class="btn gold" id="demoBtn">🎬 عرض تلقائي</button>
+      <span class="hint" style="margin:0">يرسل هدايا ومشاهدين وهميين كل ثانية</span>
+    </div>
+  </section>
+
+  <!-- جدول الهدايا -->
+  <section class="card wide">
+    <h2>جدول الهدايا (ما تفعله كل هدية)</h2>
+    <table id="mapTable">
+      <thead>
+        <tr>
+          <th style="width:70px">أيقونة</th>
+          <th>اسم الهدية</th>
+          <th style="width:110px">سعر (كوين)</th>
+          <th style="width:170px">الوحدة</th>
+          <th style="width:90px">العدد</th>
+          <th style="width:150px">تأثير إضافي</th>
+          <th style="width:50px"></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost" id="addRow">+ صف جديد</button>
+      <button class="btn gold" id="saveMap">💾 حفظ وإرسال للعبة</button>
+      <button class="btn ghost" id="resetMap">استعادة الافتراضي</button>
+      <span class="pill" id="mapState">محفوظ</span>
+    </div>
+    <div class="hint">
+      الوحدة: جندي / رامي / فارس / منجنيق / غول / تيتان. التأثير الإضافي: علاج القلعة أو تسريع الجيش.
+      التغييرات تُحفظ في المتصفح وتُرسل للعبة فوراً عند الضغط على «حفظ».
+    </div>
+  </section>
+</div>
+
+<script>
+const CH = 'tarikh-battle-v1';
+const KEY = 'tarikh-battle:mapping:v1';
+const DEFAULT_MAP = [
+  { id:'rose',  icon:'🌹', name:'وردة',        coins:1,    unit:'infantry', count:4,  effect:'none' },
+  { id:'g100',  icon:'🎁', name:'هدية 100',    coins:100,  unit:'infantry', count:14, effect:'none' },
+  { id:'g200',  icon:'🏹', name:'هدية 200',    coins:200,  unit:'archer',   count:10, effect:'none' },
+  { id:'g500',  icon:'🐎', name:'هدية 500',    coins:500,  unit:'cavalry',  count:7,  effect:'none' },
+  { id:'g1000', icon:'🏰', name:'هدية 1000',   coins:1000, unit:'siege',    count:4,  effect:'none' },
+  { id:'ogre',  icon:'👹', name:'غول 2000',    coins:2000, unit:'ogre',     count:1,  effect:'none' },
+  { id:'titan', icon:'👑', name:'تيتان 5000',  coins:5000, unit:'titan',    count:1,  effect:'none' },
+  { id:'heal',  icon:'💚', name:'علاج القلعة', coins:300,  unit:'none',     count:0,  effect:'heal' },
+  { id:'speed', icon:'⚡', name:'سرعة الهجوم', coins:400,  unit:'none',     count:0,  effect:'speed' }
+];
+const UNIT_NAMES = { infantry:'جندي', archer:'رامي', cavalry:'فارس', siege:'منجنيق', ogre:'غول', titan:'تيتان', none:'—' };
+
+let ch = null;
+try { ch = new BroadcastChannel(CH); } catch (e) {}
+const send = (msg) => { if (ch) ch.postMessage(msg); };
+const $ = (id) => document.getElementById(id);
+
+/* ---------------- جدول الهدايا ---------------- */
+let mapping = (() => {
+  try { const raw = localStorage.getItem(KEY); if (raw) { const a = JSON.parse(raw); if (Array.isArray(a) && a.length) return a; } } catch (e) {}
+  return DEFAULT_MAP.map(g => ({ ...g }));
+})();
+
+function renderTable() {
+  const tb = document.querySelector('#mapTable tbody');
+  tb.innerHTML = '';
+  mapping.forEach((g, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><input value="" data-k="icon" style="text-align:center"></td>' +
+      '<td><input data-k="name"></td>' +
+      '<td><input type="number" data-k="coins" min="0"></td>' +
+      '<td><select data-k="unit"></select></td>' +
+      '<td><input type="number" data-k="count" min="0"></td>' +
+      '<td><select data-k="effect"><option value="none">—</option><option value="heal">علاج</option><option value="speed">سرعة</option></select></td>' +
+      '<td><button class="btn ghost" style="padding:6px 10px" data-del="1">✕</button></td>';
+    tr.querySelector('[data-k=icon]').value = g.icon || '🎁';
+    tr.querySelector('[data-k=name]').value = g.name;
+    tr.querySelector('[data-k=coins]').value = g.coins;
+    const us = tr.querySelector('[data-k=unit]');
+    Object.keys(UNIT_NAMES).forEach(k => {
+      const o = document.createElement('option');
+      o.value = k; o.textContent = UNIT_NAMES[k];
+      us.appendChild(o);
+    });
+    us.value = g.unit || 'none';
+    tr.querySelector('[data-k=count]').value = g.count || 0;
+    tr.querySelector('[data-k=effect]').value = g.effect || 'none';
+
+    tr.addEventListener('input', () => {
+      mapping[i] = {
+        id: g.id || ('g' + i),
+        icon: tr.querySelector('[data-k=icon]').value || '🎁',
+        name: tr.querySelector('[data-k=name]').value,
+        coins: Number(tr.querySelector('[data-k=coins]').value) || 0,
+        unit: tr.querySelector('[data-k=unit]').value,
+        count: Number(tr.querySelector('[data-k=count]').value) || 0,
+        effect: tr.querySelector('[data-k=effect]').value
+      };
+      $('mapState').textContent = 'غير محفوظ';
+      fillGiftSelect();
+    });
+    tr.querySelector('[data-del]').addEventListener('click', () => {
+      mapping.splice(i, 1); renderTable(); fillGiftSelect();
+      $('mapState').textContent = 'غير محفوظ';
+    });
+    tb.appendChild(tr);
+  });
+}
+
+function fillGiftSelect() {
+  const sel = $('giftSelect');
+  const cur = sel.value;
+  sel.innerHTML = '';
+  mapping.forEach(g => {
+    const o = document.createElement('option');
+    o.value = g.id;
+    o.textContent = (g.icon || '🎁') + ' ' + g.name + ' — ' + g.coins + ' 🪙';
+    sel.appendChild(o);
+  });
+  if (cur) sel.value = cur;
+}
+
+function saveMapping() {
+  try { localStorage.setItem(KEY, JSON.stringify(mapping)); } catch (e) {}
+  send({ t: 'control', cmd: 'setMapping', payload: { mapping } });
+  $('mapState').textContent = 'محفوظ ✓';
+}
+
+/* ---------------- الأزرار ---------------- */
+$('btnStart').addEventListener('click', () => {
+  send({ t: 'control', cmd: 'startRound', payload: { duration: Number($('dur').value) || 180 } });
+});
+$('btnEnd').addEventListener('click', () => send({ t: 'control', cmd: 'endRound' }));
+document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.spd').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  send({ t: 'control', cmd: 'setSpeed', payload: { speed: Number(b.dataset.s) } });
+}));
+
+function joinTeam(team) {
+  const name = ($('viewerName').value || '').trim() || ('مشاهد' + Math.floor(Math.random() * 900 + 100));
+  send({ t: 'join', user: name, team });
+  $('viewerName').value = '';
+}
+$('join1').addEventListener('click', () => joinTeam(1));
+$('join2').addEventListener('click', () => joinTeam(2));
+
+function sendGift(team) {
+  const user = ($('giftUser').value || '').trim() || 'مشاهد تجريبي';
+  const giftId = $('giftSelect').value;
+  const count = Math.max(1, Number($('giftCount').value) || 1);
+  const g = mapping.find(m => m.id === giftId);
+  send({ t: 'gift', user, giftId, team, count, coins: g ? g.coins : 0 });
+}
+$('send1').addEventListener('click', () => sendGift(1));
+$('send2').addEventListener('click', () => sendGift(2));
+
+$('addRow').addEventListener('click', () => {
+  mapping.push({ id: 'g' + Date.now(), icon: '🎁', name: 'هدية جديدة', coins: 50, unit: 'infantry', count: 5, effect: 'none' });
+  renderTable(); fillGiftSelect();
+});
+$('saveMap').addEventListener('click', saveMapping);
+$('resetMap').addEventListener('click', () => {
+  mapping = DEFAULT_MAP.map(g => ({ ...g }));
+  renderTable(); fillGiftSelect(); saveMapping();
+});
+
+/* ---------------- عرض تلقائي ---------------- */
+const DEMO_NAMES = ['أبو حسين','زينب','علي','كرار','نور','حيدر','مصطفى','سارة','أمير','ليلى','يوسف','فاطمة'];
+let demoTimer = null;
+$('demoBtn').addEventListener('click', () => {
+  if (demoTimer) {
+    clearInterval(demoTimer); demoTimer = null;
+    $('demoBtn').classList.remove('on'); $('demoBtn').textContent = '🎬 عرض تلقائي';
+    return;
+  }
+  $('demoBtn').classList.add('on'); $('demoBtn').textContent = '⏸ إيقاف العرض';
+  demoTimer = setInterval(() => {
+    const team = Math.random() < 0.5 ? 1 : 2;
+    if (Math.random() < 0.45) {
+      send({ t: 'join', user: DEMO_NAMES[(Math.random() * DEMO_NAMES.length) | 0], team });
+    } else {
+      const g = mapping[(Math.random() * mapping.length) | 0];
+      send({ t: 'gift', user: DEMO_NAMES[(Math.random() * DEMO_NAMES.length) | 0], giftId: g.id, team, count: 1, coins: g.coins });
+    }
+  }, 900);
+});
+
+/* ---------------- استقبال حالة اللعبة ---------------- */
+if (ch) {
+  ch.onmessage = (ev) => {
+    const m = ev.data || {};
+    if (m.t === 'hello') { $('statusPill').textContent = 'متصل باللعبة ✓'; $('statusPill').classList.add('live'); saveMapping(); }
+    if (m.t === 'state') {
+      $('statusPill').textContent = 'متصل — ' + (m.phase === 'running' ? 'الجولة جارية' : m.phase === 'countdown' ? 'استعداد' : m.phase === 'result' ? 'نتيجة' : 'بانتظار البدء');
+      $('statusPill').classList.add('live');
+      const secs = Math.max(0, Math.ceil(m.timeLeft));
+      $('stTime').textContent = String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0');
+      const [t1, t2] = m.teams;
+      $('stC1').textContent = t1.coins.toLocaleString('en-US') + ' 🪙';
+      $('stC2').textContent = t2.coins.toLocaleString('en-US') + ' 🪙';
+      $('stH1').style.width = (t1.hp / 42000 * 100) + '%';
+      $('stH2').style.width = (t2.hp / 42000 * 100) + '%';
+      $('stU1').textContent = t1.units;
+      $('stU2').textContent = t2.units;
+      $('stT1').textContent = t1.top ? t1.top.user + ' (' + t1.top.coins.toLocaleString('en-US') + ')' : '—';
+      $('stT2').textContent = t2.top ? t2.top.user + ' (' + t2.top.coins.toLocaleString('en-US') + ')' : '—';
+    }
+  };
+}
+
+renderTable();
+fillGiftSelect();
+</script>
+</body>
+</html>
