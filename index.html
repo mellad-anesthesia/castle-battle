@@ -135,6 +135,7 @@
   if (params.has('test')) {
     Battle.debug();
     if (params.get('test') === '2') Battle.fastForward(Number(params.get('ff') || 60));
+    if (params.get('test') === '3') Battle.debugResult();
   }
 </script>
 </body>
