@@ -10,5 +10,5 @@
 window.TARIKH_LIVE_CONFIG = {
   supabaseUrl: 'https://fmfcgvsqaydarsvuxtql.supabase.co',
   supabaseKey: 'sb_publishable_1-S7bkO46TAiymsrrsMzDw_o2nvfVgI',
-  room: 'tarikh_bibasat1'
+  room: 'battleiq.live'
 };
