@@ -311,9 +311,19 @@
     applyCta();
   }
 
+  /* شرح اللعبة لمشاهد جديد: يُعرض على الشاشة في وضع المشاهد (?live=) */
+  const LIVE_RULES =
+    'اكتب ١ للفريق الأخضر أو ٢ للفريق الأحمر في التعليقات · ' +
+    'أرسل هدية تقاتل مع فريقك · أول فريق يهدم قلعة الخصم يفوز';
+
+  function isLive() {
+    return document.body.classList.contains('live-mode');
+  }
+
   function applyCta() {
     if (!ctaEl) return;
-    ctaEl.textContent = cfg.ctaText;
+    ctaEl.textContent = isLive() ? LIVE_RULES : cfg.ctaText;
+    ctaEl.classList.toggle('rules', isLive());
     ctaEl.classList.toggle('hidden', !cfg.cta || cfg.muted || !cfg.enabled);
   }
 
