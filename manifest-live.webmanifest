@@ -1,0 +1,20 @@
+{
+  "name": "معركة القلعة — البث المباشر",
+  "short_name": "معركة القلعة",
+  "description": "شاشة بث لعبة معركة القلعة على تيك توك — وضع المشاهد",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./live.html",
+  "scope": "./",
+  "id": "./live.html",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#05080d",
+  "theme_color": "#0b0f14",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

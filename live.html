@@ -5,13 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>معركة القلعة — البث المباشر</title>
 <!-- صفحة المشاهد: تُفتح دائماً بوضع البث مع غرفة battleiq.live، بلا أي باراميتر في الرابط.
-     مفيدة كاختصار على الشاشة الرئيسية أو كمصدر متصفح في OBS. -->
+     وهي أيضاً نقطة تثبيت التطبيق (PWA): تُفتح مستقلة بلا شريط متصفح. -->
 <meta name="theme-color" content="#0b0f14">
+<meta name="description" content="شاشة بث لعبة معركة القلعة — وضع المشاهد">
+<link rel="manifest" href="manifest-live.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="معركة القلعة">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="معركة القلعة">
 <script>
-  location.replace('index.html?live=battleiq.live');
+  if ('serviceWorker' in navigator) {
+    try { navigator.serviceWorker.register('sw.js', { scope: './' }); } catch (e) {}
+  }
+  setTimeout(function () { location.replace('index.html?live=battleiq.live'); }, 250);
 </script>
 <style>
   html,body{margin:0;height:100%;background:#0b0f14;color:#ffd479;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;align-items:center;justify-content:center}
