@@ -50,6 +50,15 @@ td input,td select{width:100%;padding:6px 8px;font-size:14px}
 [hidden]{display:none!important}
 .note{font-size:13px;font-weight:800;color:#7ef0a2;margin-top:8px;min-height:18px}
 .pill.bad{color:#ffb0a6;border-color:#7a3b22;background:#2a120d}
+.card.wide{overflow-x:auto}
+@media (max-width:560px){
+  body{padding:12px}
+  .grid{grid-template-columns:1fr}
+  .card{padding:12px;border-radius:14px}
+  .cmhead b{min-width:0}
+  input[type=range]{width:100% !important}
+  .row{gap:8px}
+}
 .cmrow{margin-top:12px}
 .cmhead{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-bottom:8px}
 .cmhead b{flex:1 1 auto;min-width:180px}
