@@ -20,7 +20,9 @@
   if ('serviceWorker' in navigator) {
     try { navigator.serviceWorker.register('sw.js', { scope: './' }); } catch (e) {}
   }
-  setTimeout(function () { location.replace('index.html?live=battleiq.live'); }, 250);
+  var _q = 'index.html?live=battleiq.live';
+  if (/[?&]debug=1/.test(location.search)) { _q += '&debug=1'; }
+  setTimeout(function () { location.replace(_q); }, 250);
 </script>
 <style>
   html,body{margin:0;height:100%;background:#0b0f14;color:#ffd479;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;align-items:center;justify-content:center}
