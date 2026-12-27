@@ -24,6 +24,7 @@ const { loadConfig, validate } = require('./config');
 const { SupabaseSink } = require('./sink');
 const { createBridge } = require('./bridge');
 const { createConnection, isOfflineError } = require('./connector');
+const ttproxy = require('./ttproxy');
 
 const cfg = loadConfig();
 const log = (...args) => console.log(new Date().toISOString().slice(11, 19), ...args);
@@ -99,7 +100,7 @@ async function connectLoop() {
     try {
       await publishStatus('connecting');
       log('الاتصال بـ @' + cfg.username + ' …');
-      connection = createConnection(cfg.username, { apiKey: cfg.apiKey });
+      connection = createConnection(cfg.username, { apiKey: cfg.apiKey, port: cfg.port });
       attach(connection);
 
       const connState = await connection.connect();
@@ -192,6 +193,9 @@ const server = http.createServer(async (req, res) => {
     }
     return send(400, { ok: false, error: 'type لازم يكون chat أو gift' });
   }
+
+  /* صفحات تيك توك العامة تمر عبر وكيل محلي بترويسات متصفح (انظر ttproxy.js) */
+  if (ttproxy.shouldProxy(url.pathname)) return ttproxy.handle(req, res);
 
   return send(404, { ok: false });
 });
