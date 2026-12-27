@@ -38,6 +38,9 @@
       </div>
     </header>
 
+    <!-- ============ شارة البث المباشر ============ -->
+    <div id="liveBadge" class="hidden"><i></i><span id="liveBadgeText">بث مباشر</span></div>
+
     <!-- ============ تعليمات الانضمام ============ -->
     <div id="joinHints">
       <div class="hint hint-1"><b>اكتب رقم 1</b><span>للفريق الأخضر</span></div>
@@ -98,6 +101,7 @@
   </div>
 </div>
 
+<script src="live-config.js"></script>
 <script src="live-source.js"></script>
 <script src="game.js"></script>
 <script src="commentary.js"></script>
@@ -119,11 +123,79 @@
   dbgEl.style.cssText = 'position:absolute;bottom:0;left:0;z-index:99;font:12px monospace;color:#0f0;background:#000a;max-width:100%;display:' + (params.has('dbg') ? 'block' : 'none');
   document.body.appendChild(dbgEl);
   window.__DBG = dbgEl;
-  const source = params.has('demo')
-    ? new TarikhLive.DemoSource({ fast: params.get('demo') === 'fast' })
-    : new TarikhLive.PanelSource();
+  /* مصدر مركّب: اللوحة للتحكم دائماً + البث المباشر عند تشغيله */
+  const mix = new TarikhLive.MixSource([new TarikhLive.PanelSource()]);
+  if (params.has('demo')) mix.sources.push(new TarikhLive.DemoSource({ fast: params.get('demo') === 'fast' }));
+  Battle.attachSource(mix);
 
-  Battle.attachSource(source);
+  /* ---------------- البث المباشر (تيك توك → Supabase) ---------------- */
+  const LIVE_KEY = 'tarikh-battle:live:v1';
+  const liveBadge = document.getElementById('liveBadge');
+  const liveBadgeText = document.getElementById('liveBadgeText');
+  let liveSource = null;
+
+  const LIVE_LABELS = {
+    connecting: 'جارٍ الاتصال بالبث…',
+    subscribed: 'بث مباشر',
+    connected: 'بث مباشر',
+    offline: 'الحساب مو بالبث',
+    stale: 'الجسر متوقف',
+    error: 'تعذّر الاتصال',
+    closed: 'انقطع الاتصال'
+  };
+
+  function setLiveBadge(state, info) {
+    if (!liveBadge) return;
+    if (!state) { liveBadge.classList.add('hidden'); return; }
+    liveBadge.classList.remove('hidden');
+    liveBadge.dataset.state = state;
+    const label = LIVE_LABELS[state] || state;
+    const viewers = info && info.viewers ? ' · 👁 ' + info.viewers : '';
+    liveBadgeText.textContent = label + viewers;
+  }
+
+  function stopLive() {
+    if (liveSource) { mix.remove(liveSource); liveSource = null; }
+    setLiveBadge(null);
+  }
+
+  /* يُنادى من اللوحة (control:setLive) أو من رابط الصفحة */
+  window.__setLive = function (cfg) {
+    stopLive();
+    if (!cfg || !cfg.enabled) return null;
+    const conf = Object.assign({}, window.TARIKH_LIVE_CONFIG || {});
+    ['room', 'supabaseUrl', 'supabaseKey'].forEach(function (k) {
+      if (cfg[k] !== undefined && cfg[k] !== null && cfg[k] !== '') conf[k] = cfg[k];
+    });
+    if (!conf.room || !conf.supabaseUrl || !conf.supabaseKey) { setLiveBadge('error'); return null; }
+    liveSource = mix.add(new TarikhLive.SupabaseSource({
+      url: conf.supabaseUrl,
+      key: conf.supabaseKey,
+      room: conf.room,
+      mapping: () => Battle.getMapping(),
+      onStatus: setLiveBadge
+    }));
+    return liveSource;
+  };
+  window.__stopLive = stopLive;
+
+  /* تشغيل البث من رابط الصفحة مباشرة (يفيد مصدر المتصفح في OBS):
+     ?live=tarikh_bibasat1            ← يستخدم الإعدادات الافتراضية في live-config.js
+     ?live=اسم&supa=https://x.supabase.co&key=المفتاح   ← إعدادات كاملة */
+  if (params.has('live') || params.has('room')) {
+    window.__setLive({
+      enabled: true,
+      room: params.get('live') || params.get('room'),
+      supabaseUrl: params.get('supa') || undefined,
+      supabaseKey: params.get('key') || undefined
+    });
+  } else {
+    /* لو اللوحة كانت قد شغّلت البث سابقاً في نفس المتصفح، نكمّل عليه */
+    try {
+      const saved = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null');
+      if (saved && saved.enabled) window.__setLive(saved);
+    } catch (e) { /* تجاهل */ }
+  }
 
   // التعليق المباشر: يقرأ أحداث الجولة ويكتب سطراً على الشاشة
   if (window.TarikhCommentary) TarikhCommentary.attach();

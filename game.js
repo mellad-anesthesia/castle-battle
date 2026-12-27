@@ -2032,6 +2032,8 @@
       else if (cmd === 'endRound') endRound('manual');
       else if (cmd === 'setSpeed') state.speed = clamp(Number(payload.speed) || 1, 0.5, 8);
       else if (cmd === 'setMapping') { state.mapping = payload.mapping; saveMapping(state.mapping); renderGiftBar(); }
+      else if (cmd === 'setLive') { if (window.__setLive) window.__setLive(payload || {}); }
+      else if (cmd === 'stopLive') { if (window.__stopLive) window.__stopLive(); }
       else if (cmd === 'setCommentary') { if (window.TarikhCommentary) window.TarikhCommentary.setConfig(payload.config || payload); }
       else if (cmd === 'testCommentary') { if (window.TarikhCommentary) window.TarikhCommentary.test(payload.id || 'hp20', { team: payload.team || 2, pct: 20 }); }
     },

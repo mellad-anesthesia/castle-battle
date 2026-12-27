@@ -1,0 +1,16 @@
+{
+  "name": "castle-battle-live-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/simulate.js",
+    "test:e2e": "node test/browser-e2e.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "tiktok-live-connector": "^2.6.0"
+  }
+}

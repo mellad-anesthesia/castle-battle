@@ -215,3 +215,35 @@ html,body{margin:0;padding:0;height:100%;background:#05080d;overflow:hidden;font
 #commentary .cb.c1{color:#c9ffda;border:3px solid rgba(47,184,90,.85);box-shadow:0 0 34px rgba(47,184,90,.28),0 16px 40px rgba(0,0,0,.6)}
 #commentary .cb.c2{color:#ffd6cf;border:3px solid rgba(226,69,59,.85);box-shadow:0 0 34px rgba(226,69,59,.28),0 16px 40px rgba(0,0,0,.6)}
 #commentary .cb.cn{color:#ffe9b8;border:3px solid rgba(255,196,92,.8);box-shadow:0 0 30px rgba(255,160,50,.22),0 16px 40px rgba(0,0,0,.6)}
+
+/* ---------------- شارة البث المباشر ---------------- */
+#liveBadge{
+  position:absolute;bottom:200px;left:26px;z-index:20;
+  display:flex;align-items:center;gap:10px;
+  padding:8px 18px 8px 14px;border-radius:999px;
+  background:rgba(6,9,13,.82);border:1px solid rgba(255,255,255,.14);
+  font-family:var(--font);font-weight:800;font-size:24px;color:#e8eef6;
+  transition:opacity .25s ease;
+}
+#liveBadge i{
+  width:16px;height:16px;border-radius:50%;background:#8ea0b4;flex:0 0 auto;
+  box-shadow:0 0 0 0 rgba(226,69,59,.6);
+}
+#liveBadge[data-state="connected"] i,
+#liveBadge[data-state="subscribed"] i{
+  background:#ff4d4d;animation:livePulse 1.6s infinite;
+}
+#liveBadge[data-state="connecting"] i{background:#ffd479}
+#liveBadge[data-state="offline"] i,
+#liveBadge[data-state="error"] i,
+#liveBadge[data-state="stale"] i,
+#liveBadge[data-state="closed"] i{background:#8ea0b4}
+#liveBadge[data-state="offline"],
+#liveBadge[data-state="error"],
+#liveBadge[data-state="stale"],
+#liveBadge[data-state="closed"]{color:#ffb0a6;border-color:rgba(226,69,59,.4)}
+@keyframes livePulse{
+  0%{box-shadow:0 0 0 0 rgba(226,69,59,.65)}
+  70%{box-shadow:0 0 0 16px rgba(226,69,59,0)}
+  100%{box-shadow:0 0 0 0 rgba(226,69,59,0)}
+}

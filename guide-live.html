@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تشغيل البث المباشر — معركة القلعة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1118;--card:#131c26;--card2:#0f1720;--line:#22303d;--gold:#ffd479;--green:#2fb85a;--red:#e2453b;--txt:#e8eef6;--muted:#8ea0b4}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#16283a,#080c11 60%);color:var(--txt);font-family:'Cairo','Segoe UI',Tahoma,sans-serif;line-height:1.9;padding:26px 18px 60px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:30px;margin:0 0 6px;font-weight:900}
+h1 span{color:var(--gold)}
+.sub{color:var(--muted);font-weight:700;margin-bottom:26px}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-bottom:16px}
+.step{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+.num{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#ffe3a3,#eeb03c);color:#101418;font-weight:900;display:grid;place-items:center;font-size:18px}
+h2{font-size:20px;margin:0;font-weight:900}
+p{margin:10px 0}
+code,pre{font-family:'SF Mono',Consolas,monospace;direction:ltr;text-align:left;background:#0a1219;border:1px solid var(--line);border-radius:10px}
+code{padding:2px 7px;font-size:14px}
+pre{padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.7}
+ul,ol{margin:8px 0;padding-inline-start:22px}
+li{margin:5px 0}
+.hint{color:var(--muted);font-size:14px}
+.warn{border-color:#8a4426;background:linear-gradient(180deg,#2a1610,#1d100c)}
+.warn b{color:#ffb08a}
+.ok{border-color:#2f6b45;background:linear-gradient(180deg,#0f1f16,#0c1811)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{padding:8px 6px;border-bottom:1px solid #1b2631;text-align:right;vertical-align:top}
+th{color:var(--muted);font-size:13px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:900}
+.b-ok{background:#12301c;color:#8ff0b0}
+.b-no{background:#33110f;color:#ffb0a6}
+a{color:var(--gold)}
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:900;font-size:14px;margin:10px 0}
+.flow i{font-style:normal;background:#1a2530;border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>تشغيل <span>البث المباشر</span> — معركة القلعة</h1>
+  <div class="sub">صفحة واحدة: من الصفر إلى اللعبة وهي تشتغل على بثك الحقيقي.</div>
+
+  <div class="card">
+    <div class="flow">
+      <i>تيك توك LIVE</i> ← <i>الجسر (Render)</i> ← <i>Supabase</i> ← <i>اللعبة واللوحة</i>
+    </div>
+    <p class="hint">
+      الجسر يقرأ غرفتك باسم المستخدم فقط (بلا باسورد)، ويحوّل كل تعليق «1/2» وكل هدية إلى حدث.
+      Supabase ينقل الحدث لحظياً للعبة. الوقت الكلي للتركيب: ١٥–٢٠ دقيقة، وكله ببلاش.
+    </p>
+  </div>
+
+  <!-- ١ -->
+  <div class="card">
+    <div class="step"><div class="num">١</div><h2>جهّز الجداول في Supabase</h2></div>
+    <ol>
+      <li>افتح <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase Dashboard</a> واختر مشروعك <code>fmfcgvsqaydarsvuxtql</code>.</li>
+      <li>من القائمة اليسرى: <b>SQL Editor</b> ← <b>New query</b>.</li>
+      <li>افتح ملف <code>supabase/schema.sql</code> من المستودع، انسخ كله، الصقه، واضغط <b>Run</b>.</li>
+    </ol>
+    <p class="hint">الملف ينشئ جدولين: <code>live_events</code> (الأحداث) و<code>live_status</code> (حالة الاتصال)، ويضيفهم للبث اللحظي. شغّله مرة واحدة بس.</p>
+    <div class="ok card" style="margin:12px 0 0;padding:12px 16px">
+      <b>النتيجة المتوقعة:</b> رسالة <code>Success. No rows returned</code>.
+    </div>
+  </div>
+
+  <!-- ٢ -->
+  <div class="card">
+    <div class="step"><div class="num">٢</div><h2>خذ المفتاحين</h2></div>
+    <p>من <b>Project Settings</b> ← <b>API Keys</b>:</p>
+    <ul>
+      <li><b>Publishable key</b> (<code>sb_publishable_…</code>) — للصفحة. يقرأ فقط، وموضوع أصلاً في <code>live-config.js</code> فما تحتاج تنسخه إلا إذا تغيّر.</li>
+      <li><b>Secret key</b> (<code>sb_secret_…</code> أو <code>service_role</code>) — للجسر فقط. <b>لا تحطه في الصفحة ولا في المستودع.</b></li>
+    </ul>
+    <p>و<b>Project URL</b> شكله: <code>https://fmfcgvsqaydarsvuxtql.supabase.co</code></p>
+  </div>
+
+  <!-- ٣ -->
+  <div class="card">
+    <div class="step"><div class="num">٣</div><h2>ارفع الجسر على Render (مجاناً)</h2></div>
+    <ol>
+      <li>افتح <a href="https://dashboard.render.com/select-repo?type=web" target="_blank" rel="noopener">Render → New Web Service</a> واربط مستودع <code>castle-battle</code>.</li>
+      <li>الإعدادات:
+        <ul>
+          <li><b>Root Directory</b>: <code>bridge</code></li>
+          <li><b>Build Command</b>: <code>npm install</code></li>
+          <li><b>Start Command</b>: <code>node server.js</code></li>
+          <li><b>Instance Type</b>: <code>Free</code></li>
+        </ul>
+      </li>
+      <li>قبل <b>Create</b>، أضف المتغيرات:
+        <pre>TIKTOK_USERNAME = tarikh_bibasat1
+SUPABASE_URL    = https://fmfcgvsqaydarsvuxtql.supabase.co
+SUPABASE_KEY    = المفتاح السري (sb_secret_…)
+# اختياري إذا حجب تيك توك السيرفر:
+EULER_API_KEY   = مفتاح من eulerstream.com</pre>
+      </li>
+      <li>اضغط <b>Deploy</b> وانتظر دقيقتين. افتح رابط الخدمة — لازم ترجع JSON فيه <code>"status"</code>.</li>
+    </ol>
+    <p class="hint">بدل الخطوات اليدوية، تقدر من Render: <b>New</b> ← <b>Blueprint</b> واختيار <code>render.yaml</code> الموجود بالمستودع — يعبّي الإعدادات كاملة، وتضيف المفاتيح بعدها.</p>
+  </div>
+
+  <!-- ٤ -->
+  <div class="card">
+    <div class="step"><div class="num">٤</div><h2>خلّي السيرفر ما ينام</h2></div>
+    <p>خطة Render المجانية توقف الخدمة بعد ~١٥ دقيقة بلا زيارات. الحل نفسه اللي عند مشروع الصور:</p>
+    <ol>
+      <li>افتح <a href="https://uptimerobot.com/dashboard" target="_blank" rel="noopener">UptimeRobot</a> ← <b>Add New Monitor</b>.</li>
+      <li>النوع: <b>HTTP(s)</b> · الرابط: رابط Render · الفترة: <b>5 دقائق</b>.</li>
+    </ol>
+    <p class="hint">بهذا الجسر يبقى صاحي طول وقت البث، وأول حدث يوصل بسرعة.</p>
+  </div>
+
+  <!-- ٥ -->
+  <div class="card">
+    <div class="step"><div class="num">٥</div><h2>شغّل البث من اللوحة</h2></div>
+    <ol>
+      <li>افتح <a href="panel.html">لوحة التحكم</a>، في بطاقة <b>«البث المباشر (تيك توك)»</b> اكتب اسم حسابك.</li>
+      <li>اضغط الزر الأخضر <b>«بث مباشر»</b> — يصير «إيقاف البث المباشر».</li>
+      <li>اللافتة جانب الزر تقول لك الحالة:
+        <ul>
+          <li><span class="badge b-ok">متصل</span> — الأحداث توصل.</li>
+          <li><span class="badge b-no">الحساب مو بالبث</span> — الجسر شغّال بس الحساب ما فتح لايف.</li>
+          <li><span class="badge b-no">غير متصل</span> — الجسر واقف أو الإعدادات ناقصة.</li>
+        </ul>
+      </li>
+    </ol>
+    <p>ولصفحة اللعبة في OBS أو TikTok LIVE Studio، تقدر تشغّل البث من الرابط مباشرة:</p>
+    <pre>https://mellad-anesthesia.github.io/castle-battle/?live=tarikh_bibasat1</pre>
+    <p class="hint">هذا الرابط يستخدم الإعدادات الافتراضية في <code>live-config.js</code>. لو حبيت تحدد كل شي بنفسك:
+      <code>?live=اسمك&amp;supa=https://xxxx.supabase.co&amp;key=sb_publishable_…</code></p>
+  </div>
+
+  <!-- ٦ -->
+  <div class="card">
+    <div class="step"><div class="num">٦</div><h2>جرّب بدون بث حقيقي</h2></div>
+    <p>تبي تتأكد أن كل شي موصول قبل ما تدخل لايف؟ أضف للجسر متغير <code>SIMULATE_TOKEN</code> بقيمة سرّية، وبعدها:</p>
+    <pre>curl -X POST https://اسم-خدمتك.onrender.com/simulate \
+  -H "x-sim-token: السر" -H "content-type: application/json" \
+  -d '{"type":"chat","text":"1","user":"أبو حسين"}'
+
+curl -X POST https://اسم-خدمتك.onrender.com/simulate \
+  -H "x-sim-token: السر" -H "content-type: application/json" \
+  -d '{"type":"gift","user":"أبو حسين","gift":"Rose","coins":1,"repeatCount":3,"repeatEnd":true}'</pre>
+    <p class="hint">لازم يطلع «أبو حسين» في اللعبة، وتنزل وحدات فريق ١. الكومبو يُحسب مرة واحدة.</p>
+  </div>
+
+  <!-- ٧ -->
+  <div class="card warn">
+    <div class="step"><div class="num" style="background:linear-gradient(180deg,#ffb08a,#c2502a);color:#2a0705">؟</div><h2>إذا صار خطأ</h2></div>
+    <table>
+      <tr><th>العلامة</th><th>السبب والحل</th></tr>
+      <tr><td>اللوحة: «غير متصل» دائماً</td><td>الجسر واقف أو ما انرفع. افتح رابط Render — لازم يرجع JSON.</td></tr>
+      <tr><td>اللوحة: «الحساب مو بالبث»</td><td>طبيعي إذا ما فتحت لايف. افتح البث من التطبيق وانتظر ٣٠ ثانية.</td></tr>
+      <tr><td>سجل Render: <code>404 / 42P01</code></td><td>جداول Supabase ما انشأت — رجّع للخطوة ١.</td></tr>
+      <tr><td>سجل Render: <code>401</code></td><td><code>SUPABASE_KEY</code> غلط: لازم المفتاح <b>السري</b>، مو publishable.</td></tr>
+      <tr><td>الأحداث توصل القاعدة بس اللعبة ساكتة</td><td>الجدول مو مضاف للبث اللحظي — أعد تشغيل آخر مقطع في <code>schema.sql</code>.</td></tr>
+      <tr><td>سجل Render: <code>Failed to retrieve Room ID</code> أو <code>blocked by TikTok</code></td><td>تيك توك تحجب بعض عناوين الاستضافة. الجسر يعيد المحاولة كل ٣٠ ثانية؛ وإذا تكرر، أضف <code>EULER_API_KEY</code> (حساب مجاني على eulerstream.com) وأعد النشر.</td></tr>
+      <tr><td>توقّف فجأة بعد ما كان شغّال</td><td>تيك توك غيّرت شي بالبروتوكول — حدّث المكتبة: Render ← Shell ← <code>npm update tiktok-live-connector</code> ثم Deploy.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>الأمان — بثلاث نقاط</h2>
+    <ul>
+      <li>الجسر <b>يقرأ فقط</b>: لا يكتب في الشات، ولا يرسل هدايا، ولا يلمس حسابك. يدخل باسم المستخدم بلا باسورد ولا كوكيز.</li>
+      <li>المفتاح السري يبقى بمتغيرات Render. الصفحة تستخدم مفتاح القراءة فقط، وجداول البث مقفولة على الكتابة من المتصفح.</li>
+      <li>المكتبة <code>tiktok-live-connector</code> مشروع مفتوح المصدر (MIT) يقرأ خدمة البث الداخلية لتيك توك — مو API رسمي، وممكن يتوقف إذا تغيّرت تيك توك. الحل: تحديث المكتبة.</li>
+    </ul>
+  </div>
+
+  <p class="hint" style="text-align:center">كل التفاصيل التقنية في <a href="README.md">README</a> و<a href="bridge/README.md">bridge/README.md</a>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# نشر الجسر على Render (خطة مجانية) — Blueprint
+services:
+  - type: web
+    name: castle-battle-live
+    runtime: node
+    plan: free
+    rootDir: bridge
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TIKTOK_USERNAME
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false

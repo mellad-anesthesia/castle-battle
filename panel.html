@@ -151,6 +151,37 @@ td input,td select{width:100%;padding:6px 8px;font-size:14px}
     </div>
   </section>
 
+  <!-- البث المباشر -->
+  <section class="card">
+    <h2>البث المباشر (تيك توك)</h2>
+    <div class="row">
+      <button class="btn ghost" id="liveToggle">🔴 بث مباشر: متوقف</button>
+      <span class="pill" id="liveState">غير متصل</span>
+    </div>
+    <div class="row">
+      <label for="liveUser">حساب تيك توك</label>
+      <input id="liveUser" placeholder="tarikh_bibasat1" dir="ltr" style="flex:1;min-width:140px">
+    </div>
+    <div class="stat"><span>المشاهدون الآن</span><b id="liveViewers">—</b></div>
+    <div class="hint" id="liveUpdated"></div>
+    <details style="margin-top:10px">
+      <summary class="hint" style="cursor:pointer;color:#cfe0f0">إعدادات متقدمة (Supabase)</summary>
+      <div class="row" style="margin-top:10px">
+        <label for="liveUrl">Project URL</label>
+        <input id="liveUrl" dir="ltr" style="flex:1;min-width:200px">
+      </div>
+      <div class="row">
+        <label for="liveKey">Publishable key</label>
+        <input id="liveKey" dir="ltr" style="flex:1;min-width:200px">
+      </div>
+      <div class="hint">هذا المفتاح يقرأ فقط — الكتابة تصير من الجسر بمفتاحه السري. لا تحط المفتاح السري هنا أبداً.</div>
+    </details>
+    <div class="hint">
+      البث يحتاج <b>جسر</b> شغّال على استضافة مجانية يقرأ غرفتك ويكتب الأحداث هنا.
+      اسم الحساب هنا لازم يطابق اسم الجسر. <a href="guide-live.html" target="_blank" rel="noopener" style="color:var(--gold)">دليل التشغيل ↗</a>
+    </div>
+  </section>
+
   <!-- التعليق المباشر -->
   <section class="card wide">
     <h2>التعليق المباشر (المذيع على الشاشة)</h2>
@@ -223,6 +254,8 @@ td input,td select{width:100%;padding:6px 8px;font-size:14px}
   </section>
 </div>
 
+<script src="live-config.js"></script>
+<script src="live-source.js"></script>
 <script src="commentary.js"></script>
 <script>
 const CH = 'tarikh-battle-v1';
@@ -596,6 +629,122 @@ if (window.speechSynthesis && speechSynthesis.addEventListener) {
 }
 cmVoiceUI();
 setTimeout(checkVoice, 600);
+
+/* ---------------- البث المباشر (تيك توك) ---------------- */
+const LIVE_KEY = 'tarikh-battle:live:v1';
+const LCFG = window.TARIKH_LIVE_CONFIG || {};
+let liveCfg = (() => {
+  const base = {
+    enabled: false,
+    room: LCFG.room || '',
+    supabaseUrl: LCFG.supabaseUrl || '',
+    supabaseKey: LCFG.supabaseKey || ''
+  };
+  try {
+    const raw = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null');
+    if (raw && typeof raw === 'object') return Object.assign(base, raw);
+  } catch (e) { /* تجاهل */ }
+  return base;
+})();
+
+let liveSrc = null;
+let liveInfo = { state: '', viewers: 0, updated_at: null, message: '' };
+
+const LIVE_TEXT = {
+  connected: 'متصل', subscribed: 'متصل', connecting: 'جارٍ الاتصال…',
+  offline: 'الحساب مو بالبث', stale: 'غير متصل', error: 'غير متصل', closed: 'غير متصل', idle: 'غير متصل'
+};
+
+function liveSave() {
+  try { localStorage.setItem(LIVE_KEY, JSON.stringify(liveCfg)); } catch (e) {}
+}
+
+function fillLiveInputs() {
+  $('liveUser').value = liveCfg.room || '';
+  $('liveUrl').value = liveCfg.supabaseUrl || '';
+  $('liveKey').value = liveCfg.supabaseKey || '';
+}
+
+function renderLive() {
+  const btn = $('liveToggle');
+  const pill = $('liveState');
+  btn.textContent = liveCfg.enabled ? '⏹ إيقاف البث المباشر' : '🔴 بث مباشر: متوقف';
+  btn.classList.toggle('green', !!liveCfg.enabled);
+  btn.classList.toggle('ghost', !liveCfg.enabled);
+
+  const state = liveCfg.enabled ? (liveInfo.state || 'connecting') : 'idle';
+  const ok = state === 'connected' || state === 'subscribed';
+  pill.textContent = liveCfg.enabled ? (LIVE_TEXT[state] || 'غير متصل') : 'غير متصل';
+  pill.classList.toggle('live', ok);
+  pill.classList.toggle('bad', !!liveCfg.enabled && !ok && state !== 'connecting');
+
+  $('liveViewers').textContent = liveCfg.enabled && liveInfo.viewers ? liveInfo.viewers.toLocaleString('en-US') : '—';
+  const upd = $('liveUpdated');
+  if (liveCfg.enabled && liveInfo.updated_at) {
+    const secs = Math.max(0, Math.round((Date.now() - new Date(liveInfo.updated_at).getTime()) / 1000));
+    upd.textContent = (secs < 90 ? 'آخر تحديث قبل ' + secs + ' ثانية' : 'آخر تحديث قبل ' + Math.round(secs / 60) + ' دقيقة') +
+      (liveInfo.message ? ' · ' + liveInfo.message : '');
+  } else if (liveCfg.enabled) {
+    upd.textContent = liveInfo.message || 'بانتظار الجسر…';
+  } else {
+    upd.textContent = 'البث متوقف — اللعبة تستقبل الأحداث من هذه اللوحة فقط.';
+  }
+}
+
+function liveSubscribe() {
+  if (liveSrc) { try { liveSrc.disconnect(); } catch (e) {} liveSrc = null; }
+  if (!liveCfg.enabled) { liveInfo = { state: '', viewers: 0, updated_at: null, message: '' }; renderLive(); return; }
+  if (!liveCfg.room || !liveCfg.supabaseUrl || !liveCfg.supabaseKey) {
+    liveInfo = { state: 'error', message: 'الإعدادات ناقصة', viewers: 0, updated_at: null };
+    renderLive();
+    return;
+  }
+  const src = new TarikhLive.SupabaseSource({
+    url: liveCfg.supabaseUrl,
+    key: liveCfg.supabaseKey,
+    room: liveCfg.room,
+    onStatus: (state, info) => {
+      liveInfo = {
+        state: state,
+        viewers: (info && info.viewers) || 0,
+        updated_at: (info && info.updated_at) || null,
+        message: (info && info.message) || ''
+      };
+      renderLive();
+    }
+  });
+  liveSrc = src;
+  // اللوحة تريد حالة الاتصال فقط — الأحداث تروح للعبة
+  src.connect({ join: () => {}, gift: () => {}, control: () => {}, ready: () => {} });
+}
+
+$('liveToggle').addEventListener('click', () => {
+  liveCfg.enabled = !liveCfg.enabled;
+  liveCfg.room = TarikhLive.normalizeRoom($('liveUser').value || liveCfg.room);
+  liveCfg.supabaseUrl = ($('liveUrl').value || '').trim();
+  liveCfg.supabaseKey = ($('liveKey').value || '').trim();
+  fillLiveInputs();
+  liveSave();
+  renderLive();
+  send({ t: 'control', cmd: 'setLive', payload: liveCfg });
+  liveSubscribe();
+});
+
+['liveUser', 'liveUrl', 'liveKey'].forEach((id) => {
+  $(id).addEventListener('change', () => {
+    liveCfg.room = TarikhLive.normalizeRoom($('liveUser').value);
+    liveCfg.supabaseUrl = ($('liveUrl').value || '').trim();
+    liveCfg.supabaseKey = ($('liveKey').value || '').trim();
+    fillLiveInputs();
+    liveSave();
+    if (liveCfg.enabled) { send({ t: 'control', cmd: 'setLive', payload: liveCfg }); liveSubscribe(); }
+  });
+});
+
+fillLiveInputs();
+renderLive();
+if (liveCfg.enabled) liveSubscribe();
+setInterval(renderLive, 15000);
 
 /* ---------------- استقبال حالة اللعبة ---------------- */
 if (ch) {
