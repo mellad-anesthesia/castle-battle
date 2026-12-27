@@ -240,6 +240,9 @@
 
   function recordSupporter(team, user, coins) {
     if (!user) return;
+    /* المشاهد فريق واحد فقط: آخر فريق اختاره هو فريقه */
+    const other = team === 1 ? 2 : 1;
+    state.teams[other].supporters.delete(user);
     const m = state.teams[team].supporters;
     m.set(user, (m.get(user) || 0) + (coins || 0));
   }
@@ -1825,18 +1828,22 @@
     }
 
     if (state.phase === 'idle') {
+      const isLiveView = document.body.classList.contains('live-mode');
       ctx.save();
       ctx.font = '900 54px Cairo, Tahoma, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(255,255,255,.92)';
       ctx.strokeStyle = 'rgba(0,0,0,.55)';
       ctx.lineWidth = 10;
-      ctx.strokeText('بانتظار بدء الجولة', W / 2, H / 2 + 60);
-      ctx.fillText('بانتظار بدء الجولة', W / 2, H / 2 + 60);
-      ctx.font = '700 34px Cairo, Tahoma, sans-serif';
-      ctx.strokeText('اضغط «عرض تلقائي»', W / 2, H / 2 + 120);
-      ctx.fillStyle = 'rgba(255,212,121,.9)';
-      ctx.fillText('اضغط «عرض تلقائي»', W / 2, H / 2 + 120);
+      ctx.strokeText('بانتظار بدء الجولة…', W / 2, H / 2 + 60);
+      ctx.fillText('بانتظار بدء الجولة…', W / 2, H / 2 + 60);
+      /* في وضع المشاهد الجولة تبدأ تلقائياً، فلا نطلب ضغط زر مخفي */
+      if (!isLiveView) {
+        ctx.font = '700 34px Cairo, Tahoma, sans-serif';
+        ctx.strokeText('اضغط «عرض تلقائي»', W / 2, H / 2 + 120);
+        ctx.fillStyle = 'rgba(255,212,121,.9)';
+        ctx.fillText('اضغط «عرض تلقائي»', W / 2, H / 2 + 120);
+      }
       ctx.restore();
     }
   }
@@ -1982,7 +1989,7 @@
     }
   }
 
-  let fpsAcc = 0, fpsN = 0, fpsVal = 60, frozen = false;
+  let fpsAcc = 0, fpsN = 0, fpsVal = 60, frozen = false, liveIdle = 0;
   function loop() {
     const t = performance.now() / 1000;
     let dt = clamp(t - lastT, 0, 0.06);
@@ -1990,6 +1997,13 @@
     state.time += dt;
     const sdt = frozen ? 0 : dt * state.speed;
     step(sdt);
+    /* وضع المشاهد: الجولة تبدأ من نفسها (أول جولة وبعد كل نتيجة) */
+    if (document.body.classList.contains('live-mode') && state.phase === 'idle') {
+      liveIdle += dt;
+      if (liveIdle > 4) { liveIdle = 0; startRound(state.roundLength); }
+    } else {
+      liveIdle = 0;
+    }
     drawScene(t);
     fpsAcc += dt; fpsN++;
     if (fpsN >= 30) { fpsVal = Math.round(30 / fpsAcc); fpsAcc = 0; fpsN = 0; }
