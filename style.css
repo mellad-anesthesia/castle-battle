@@ -270,3 +270,6 @@ body.live-mode #liveBadge{left:calc(26px + var(--edge))}
 body.live-mode #supporters{padding-left:calc(26px + var(--edge));padding-right:calc(26px + var(--edge))}
 body.live-mode #bottomBar{padding-left:calc(30px + var(--edge));padding-right:calc(30px + var(--edge))}
 body.live-mode .result-card{width:calc(100% - 2 * var(--edge) - 48px);max-width:900px}
+
+/* شريط التعليمات داخل المنطقة الظاهرة: تصغير الخط حتى لا يُقطع النص */
+body.live-mode #cta{font-size:21px;letter-spacing:0}
