@@ -178,3 +178,40 @@ html,body{margin:0;padding:0;height:100%;background:#05080d;overflow:hidden;font
 .sup .nm{font-size:22px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sup .cn{font-size:17px;font-weight:800;color:#ffb648;direction:ltr}
 .sup .lbl{font-size:15px;font-weight:800;opacity:.65;margin-inline-start:auto}
+
+/* ---------------- التعليق المباشر (commentary.js) ---------------- */
+/* شريط التعليمات الثابت: يبقى ظاهراً طول الجولة، فوق الميدان وتحت سجل الأحداث */
+#cta{
+  position:absolute;top:516px;left:36px;right:250px;height:54px;
+  display:flex;align-items:center;justify-content:center;
+  padding:0 22px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(9,12,17,.94),rgba(4,6,9,.9));
+  border:2px solid rgba(255,196,92,.42);
+  box-shadow:0 8px 22px rgba(0,0,0,.5);
+  color:#ffe9b8;font-size:26px;font-weight:900;letter-spacing:.2px;
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  z-index:9;pointer-events:none;
+}
+#cta.hidden{display:none}
+
+/* شريط التعليق: ينزلق من فوق، بلون الفريق، ويختفي وحده */
+#commentary{
+  position:absolute;top:600px;left:36px;right:250px;
+  display:flex;justify-content:center;
+  z-index:25;pointer-events:none;
+  opacity:0;transform:translateY(-26px) scale(.97);
+  transition:opacity .26s ease,transform .26s cubic-bezier(.2,.9,.3,1.2);
+}
+#commentary.hidden{display:none}
+#commentary.in{opacity:1;transform:translateY(0) scale(1)}
+#commentary.out{opacity:0;transform:translateY(-18px) scale(.98)}
+#commentary .cb{
+  max-width:100%;min-width:520px;padding:18px 30px;border-radius:18px;text-align:center;
+  font-weight:900;line-height:1.28;letter-spacing:.2px;
+  background:linear-gradient(180deg,rgba(10,13,18,.95),rgba(4,6,9,.97));
+  box-shadow:0 16px 40px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.08);
+  text-shadow:0 3px 0 rgba(0,0,0,.45);
+}
+#commentary .cb.c1{color:#c9ffda;border:3px solid rgba(47,184,90,.85);box-shadow:0 0 34px rgba(47,184,90,.28),0 16px 40px rgba(0,0,0,.6)}
+#commentary .cb.c2{color:#ffd6cf;border:3px solid rgba(226,69,59,.85);box-shadow:0 0 34px rgba(226,69,59,.28),0 16px 40px rgba(0,0,0,.6)}
+#commentary .cb.cn{color:#ffe9b8;border:3px solid rgba(255,196,92,.8);box-shadow:0 0 30px rgba(255,160,50,.22),0 16px 40px rgba(0,0,0,.6)}

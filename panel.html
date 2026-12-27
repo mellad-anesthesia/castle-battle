@@ -50,6 +50,12 @@ td input,td select{width:100%;padding:6px 8px;font-size:14px}
 [hidden]{display:none!important}
 .note{font-size:13px;font-weight:800;color:#7ef0a2;margin-top:8px;min-height:18px}
 .pill.bad{color:#ffb0a6;border-color:#7a3b22;background:#2a120d}
+.cmrow{margin-top:12px}
+.cmhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cmhead b{font-size:14px}
+.cmhead button{margin-inline-start:auto}
+.cmrow textarea{width:100%;font-family:inherit;font-size:14px;line-height:1.9;font-weight:600;background:#0a1219;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+.cmrow textarea:focus{outline:2px solid #2f5d86}
 </style>
 </head>
 <body>
@@ -134,6 +140,35 @@ td input,td select{width:100%;padding:6px 8px;font-size:14px}
     </div>
   </section>
 
+  <!-- التعليق المباشر -->
+  <section class="card wide">
+    <h2>التعليق المباشر (المذيع على الشاشة)</h2>
+    <div class="row">
+      <button class="btn green" id="cmToggle">🔊 التعليق شغّال</button>
+      <label for="cmDur">مدة ظهور السطر (ثانية)</label>
+      <input id="cmDur" type="number" value="5" min="2" max="15">
+      <label for="cmBig">هدية كبيرة من</label>
+      <input id="cmBig" type="number" value="1000" min="100" step="100">
+      <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="cmCta" checked style="width:auto">شريط التعليمات الثابت</label>
+    </div>
+    <div class="row">
+      <input id="cmCtaText" style="flex:1" placeholder="نص شريط التعليمات">
+    </div>
+    <div id="cmList"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn gold" id="cmSave">💾 حفظ وإرسال للعبة</button>
+      <button class="btn ghost" id="cmReset">استعادة النصوص الافتراضية</button>
+      <span class="pill" id="cmState">محفوظ</span>
+    </div>
+    <div class="note" id="cmLast"></div>
+    <div class="hint">
+      كل سطر = صيغة واحدة، والنظام يختار واحدة عشوائياً حتى لا تتكرر. الرموز المتاحة:
+      <b>{team}</b> الفريق المعني، <b>{other}</b> الفريق الثاني، <b>{pct}</b> النسبة الباقية،
+      <b>{user}</b> اسم المرسل، <b>{gift}</b> اسم الهدية، <b>{amount}</b> قيمة الهدية.
+      «جرّب» يعرض السطر على شاشة اللعبة فوراً.
+    </div>
+  </section>
+
   <!-- جدول الهدايا -->
   <section class="card wide">
     <h2>جدول الهدايا (ما تفعله كل هدية)</h2>
@@ -165,6 +200,7 @@ td input,td select{width:100%;padding:6px 8px;font-size:14px}
   </section>
 </div>
 
+<script src="commentary.js"></script>
 <script>
 const CH = 'tarikh-battle-v1';
 const KEY = 'tarikh-battle:mapping:v2';
@@ -390,11 +426,92 @@ $('demoBtn').addEventListener('click', () => {
   }, 900);
 });
 
+/* ---------------- التعليق المباشر ---------------- */
+const CM_KEY = 'tarikh-battle:commentary:v1';
+const cmDefaults = (window.TarikhCommentary ? TarikhCommentary.defaults() : { duration:5, bigGift:1000, cta:true, ctaText:'', lines:{} });
+const cmTriggers = (window.TarikhCommentary ? TarikhCommentary.triggers : []);
+
+let cm = (() => {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(CM_KEY) || 'null'); } catch (e) { raw = null; }
+  const out = Object.assign({}, cmDefaults, raw || {});
+  out.lines = Object.assign({}, cmDefaults.lines, (raw && raw.lines) || {});
+  return out;
+})();
+
+function cmMark(dirty) { $('cmState').textContent = dirty ? 'غير محفوظ' : 'محفوظ ✓'; }
+
+function renderCm() {
+  const box = $('cmList');
+  box.innerHTML = '';
+  cmTriggers.forEach((t) => {
+    const row = document.createElement('div');
+    row.className = 'cmrow';
+    const head = document.createElement('div');
+    head.className = 'cmhead';
+    const b = document.createElement('b'); b.textContent = t.label;
+    const h = document.createElement('span'); h.className = 'hint'; h.style.margin = '0'; h.textContent = t.hint;
+    const tb = document.createElement('button');
+    tb.className = 'btn ghost'; tb.style.padding = '6px 12px'; tb.textContent = 'جرّب';
+    tb.addEventListener('click', () => send({ t: 'control', cmd: 'testCommentary', payload: { id: t.id } }));
+    head.appendChild(b); head.appendChild(h); head.appendChild(tb);
+    const ta = document.createElement('textarea');
+    ta.rows = 4;
+    ta.dataset.id = t.id;
+    ta.value = (cm.lines[t.id] || []).join('\n');
+    ta.addEventListener('input', () => {
+      cm.lines[t.id] = ta.value.split('\n').map((x) => x.trim()).filter(Boolean);
+      cmMark(true);
+    });
+    row.appendChild(head); row.appendChild(ta);
+    box.appendChild(row);
+  });
+  $('cmDur').value = cm.duration;
+  $('cmBig').value = cm.bigGift;
+  $('cmCta').checked = !!cm.cta;
+  $('cmCtaText').value = cm.ctaText || '';
+  const off = !!cm.muted || !cm.enabled;
+  $('cmToggle').textContent = off ? '🔇 التعليق مسكّت' : '🔊 التعليق شغّال';
+  $('cmToggle').classList.toggle('red', off);
+  $('cmToggle').classList.toggle('green', !off);
+}
+
+function cmSave() {
+  cm.duration = Math.min(15, Math.max(2, Number($('cmDur').value) || 5));
+  cm.bigGift = Math.max(0, Number($('cmBig').value) || 0);
+  cm.cta = $('cmCta').checked;
+  cm.ctaText = $('cmCtaText').value.trim() || cmDefaults.ctaText;
+  try { localStorage.setItem(CM_KEY, JSON.stringify(cm)); } catch (e) {}
+  send({ t: 'control', cmd: 'setCommentary', payload: { config: cm } });
+  cmMark(false);
+}
+
+$('cmToggle').addEventListener('click', () => {
+  cm.muted = !(cm.muted || !cm.enabled);
+  cm.enabled = true;
+  try { localStorage.setItem(CM_KEY, JSON.stringify(cm)); } catch (e) {}
+  send({ t: 'control', cmd: 'setCommentary', payload: { config: cm } });
+  renderCm();
+  cmMark(false);
+});
+$('cmSave').addEventListener('click', cmSave);
+$('cmDur').addEventListener('change', cmSave);
+$('cmBig').addEventListener('change', cmSave);
+$('cmCta').addEventListener('change', cmSave);
+$('cmCtaText').addEventListener('change', cmSave);
+$('cmReset').addEventListener('click', () => {
+  cm.lines = JSON.parse(JSON.stringify(cmDefaults.lines));
+  renderCm(); cmSave();
+});
+
+renderCm();
+
 /* ---------------- استقبال حالة اللعبة ---------------- */
 if (ch) {
   ch.onmessage = (ev) => {
     const m = ev.data || {};
     if (m.t === 'hello') { $('statusPill').textContent = 'متصل باللعبة ✓'; $('statusPill').classList.add('live'); saveMapping(); }
+    if (m.t === 'commentary') { $('cmLast').textContent = 'آخر سطر على الشاشة: ' + m.text; }
     if (m.t === 'state') {
       $('statusPill').textContent = 'متصل — ' + (m.phase === 'running' ? 'الجولة جارية' : m.phase === 'countdown' ? 'استعداد' : m.phase === 'result' ? 'نتيجة' : 'بانتظار البدء');
       $('statusPill').classList.add('live');
@@ -403,8 +520,8 @@ if (ch) {
       const [t1, t2] = m.teams;
       $('stC1').textContent = t1.coins.toLocaleString('en-US') + ' 🪙';
       $('stC2').textContent = t2.coins.toLocaleString('en-US') + ' 🪙';
-      $('stH1').style.width = (t1.hp / 42000 * 100) + '%';
-      $('stH2').style.width = (t2.hp / 42000 * 100) + '%';
+      $('stH1').style.width = (t1.hp / 60000 * 100) + '%';
+      $('stH2').style.width = (t2.hp / 60000 * 100) + '%';
       $('stU1').textContent = t1.units;
       $('stU2').textContent = t2.units;
       $('stT1').textContent = t1.top ? t1.top.user + ' (' + t1.top.coins.toLocaleString('en-US') + ')' : '—';

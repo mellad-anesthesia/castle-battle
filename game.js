@@ -169,6 +169,14 @@
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
 
+  /* ---- ناقل أحداث للتعليق المباشر (commentary.js) ---- */
+  const eventSinks = [];
+  function emit(type, data) {
+    for (let i = 0; i < eventSinks.length; i++) {
+      try { eventSinks[i](type, data); } catch (e) { /* لا نوقف اللعبة بسبب التعليق */ }
+    }
+  }
+
   /* ------------------------------------------------- 4) الجولة والقتال */
   const grid = new Map();
 
@@ -437,6 +445,7 @@
     castleDamage(s.target, dmg);
     Sfx.play(big ? 'boom' : 'hit', { volume: big ? 0.85 : 0.35, rate: big ? 1 : 1.25, gap: 0.12 });
     if (big) { state.shake = Math.min(14, state.shake + 7); state.flash = 0.45; }
+    emit('impact', { target: s.target, kind: s.kind, dmg: dmg, big: !!big });
   }
 
   function nukeBlast(s) {
@@ -480,6 +489,7 @@
     });
     feed(def.icon + ' ' + def.name + ' — ' + TEAMS[t].name, t);
     Sfx.play(def.sfx, { volume: def.sfx === 'jet' ? 0.5 : 0.65, gap: 0.35 });
+    emit('strike', { team: t, kind: kind });
     return true;
   }
 
@@ -793,6 +803,7 @@
     state.resultTimer = 0;
     renderFeed();
     feed('بدأت الجولة — اكتب 1 أو 2', 0);
+    emit('roundStart', {});
   }
 
   function endRound(reason) {
@@ -819,6 +830,7 @@
     showResult(state.result);
     Sfx.play('win', { volume: 0.9, gap: 0 });
     feed(winner ? ('فاز ' + TEAMS[winner].name) : 'تعادل', winner);
+    emit('result', { result: state.result });
   }
 
   function resetToIdle() {
@@ -868,6 +880,7 @@
     }
     feed((g.icon || '🎁') + ' ' + (user || 'مشاهد') + ' أرسل ' + g.name + ' — ' + fmt(value) + ' 🪙', t);
     Sfx.play('gift', { volume: 0.75, rate: clamp(0.85 + value / 9000, 0.85, 1.3), gap: 0.05 });
+    emit('gift', { team: t, user: user || 'مشاهد', gift: g.name, value: value, count: mult });
   }
 
   /* ---- القتال ---- */
@@ -2013,6 +2026,8 @@
       else if (cmd === 'endRound') endRound('manual');
       else if (cmd === 'setSpeed') state.speed = clamp(Number(payload.speed) || 1, 0.5, 8);
       else if (cmd === 'setMapping') { state.mapping = payload.mapping; saveMapping(state.mapping); renderGiftBar(); }
+      else if (cmd === 'setCommentary') { if (window.TarikhCommentary) window.TarikhCommentary.setConfig(payload.config || payload); }
+      else if (cmd === 'testCommentary') { if (window.TarikhCommentary) window.TarikhCommentary.test(payload.id || 'hp20', { team: payload.team || 2, pct: 20 }); }
     },
     ready: () => { postState(); }
   };
@@ -2029,6 +2044,8 @@
     gift: (user, giftId, team, coins) => handleGift({ user, giftId, team, coins }),
     setSpeed: (s) => { state.speed = clamp(Number(s) || 1, 0.5, 8); },
     setMapping: (m) => { state.mapping = m; saveMapping(m); renderGiftBar(); },
+    onEvent(fn) { eventSinks.push(fn); return () => { const i = eventSinks.indexOf(fn); if (i >= 0) eventSinks.splice(i, 1); }; },
+    castleHp: CASTLE_HP,
     debugResult() {
       this.debug();
       this.fastForward(28);
