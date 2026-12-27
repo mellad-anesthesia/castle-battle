@@ -238,6 +238,66 @@
     if (params.get('test') === '2') Battle.fastForward(Number(params.get('ff') || 60));
     if (params.get('test') === '3') Battle.debugResult();
   }
+
+  /* ---------- فحص الصوت: ?debug=1 (يبقى وضع المشاهد كما هو) ---------- */
+  if (params.has('debug')) {
+    document.body.classList.add('audio-debug');
+    const st = document.createElement('style');
+    st.textContent = [
+      'body.audio-debug #soundBtn{display:block !important}',
+      '#audioDebug{position:fixed;left:8px;bottom:118px;z-index:9999;direction:rtl;',
+      'background:rgba(4,7,11,.94);border:2px solid rgba(255,196,92,.5);border-radius:14px;',
+      'padding:10px 12px;color:#e9eef6;font-family:system-ui,Tahoma,sans-serif;font-size:14px;',
+      'line-height:1.5;min-width:186px;box-shadow:0 10px 26px rgba(0,0,0,.6)}',
+      '#audioDebug .ad-h{font-weight:900;font-size:15px;color:#ffd479;margin-bottom:4px}',
+      '#audioDebug .ad-r{display:flex;justify-content:space-between;gap:10px}',
+      '#audioDebug .ad-v{font-weight:800;color:#9df0b6}',
+      '#audioDebug button{margin-top:8px;width:100%;padding:9px 10px;border-radius:10px;border:0;',
+      'background:linear-gradient(180deg,#ffe3a3,#f0b53f);color:#0d1117;font-weight:900;font-size:15px;cursor:pointer}'
+    ].join('');
+    document.head.appendChild(st);
+
+    const box = document.createElement('div');
+    box.id = 'audioDebug';
+    box.innerHTML =
+      '<div class="ad-h">فحص الصوت</div>' +
+      '<div class="ad-r"><span>المحرّك</span><span class="ad-v" id="adCtx">…</span></div>' +
+      '<div class="ad-r"><span>الموسيقى</span><span class="ad-v" id="adMusic">…</span></div>' +
+      '<div class="ad-r"><span>المؤثرات</span><span class="ad-v" id="adFx">…</span></div>' +
+      '<div class="ad-r"><span>الحالة</span><span class="ad-v" id="adMute">…</span></div>' +
+      '<button id="adTest">🔊 اختبر الصوت</button>';
+    document.body.appendChild(box);
+
+    const adCtx = box.querySelector('#adCtx');
+    const adMusic = box.querySelector('#adMusic');
+    const adFx = box.querySelector('#adFx');
+    const adMute = box.querySelector('#adMute');
+    const adBtn = box.querySelector('#adTest');
+
+    const paint = () => {
+      if (!window.Battle || !Battle.sfxState) { adCtx.textContent = 'يُحمّل'; return; }
+      const s = Battle.sfxState();
+      adCtx.textContent = s.state === 'running' ? 'يعمل' : (s.state === 'suspended' ? 'موقوف' : (s.state || '—'));
+      adMusic.textContent = s.music ? 'تعمل' : (s.musicBuf ? 'متوقفة' : 'تُحمّل…');
+      adFx.textContent = (s.loaded ? s.loaded.length : 0) + '/8';
+      adMute.textContent = s.muted ? 'مكتوم' : 'مفتوح';
+    };
+    paint();
+    setInterval(paint, 500);
+
+    adBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      try {
+        const m = (Battle.getState().mapping || [])[0] || { id: 'rose', coins: 1 };
+        Battle.join('فحص', 1);
+        Battle.gift('فحص', m.id, 1, m.coins);
+        adBtn.textContent = '✓ أُرسل — اسمع الآن';
+      } catch (err) {
+        adBtn.textContent = 'تعذّر الاختبار';
+      }
+      setTimeout(() => { adBtn.textContent = '🔊 اختبر الصوت'; paint(); }, 2000);
+    });
+  }
 </script>
 </body>
 </html>
