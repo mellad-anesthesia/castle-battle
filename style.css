@@ -273,3 +273,16 @@ body.live-mode .result-card{width:calc(100% - 2 * var(--edge) - 48px);max-width:
 
 /* شريط التعليمات داخل المنطقة الظاهرة: تصغير الخط حتى لا يُقطع النص */
 body.live-mode #cta{font-size:21px;letter-spacing:0}
+
+/* ---- بطاقة شرح اللعبة في وضع المشاهد: سطران واضحان، داخل المنطقة الظاهرة ---- */
+body.live-mode #cta{
+  font-size:22px;letter-spacing:0;line-height:1.5;
+  white-space:normal;overflow:visible;text-overflow:clip;
+  height:auto;min-height:64px;padding:12px 22px;
+  align-items:center;
+}
+/* تسميات الفرق أوضح لمشاهد جديد */
+body.live-mode .hint b{font-size:32px}
+body.live-mode .hint span{font-size:22px;opacity:.95;font-weight:800}
+/* الشريط المتحرك ينزل تحت بطاقة الشرح */
+body.live-mode #commentary{top:680px}
