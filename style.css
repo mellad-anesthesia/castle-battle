@@ -292,3 +292,6 @@ body.live-mode #cta{
   font-size:28px;line-height:1.38;white-space:pre-line;
   min-height:0;padding:14px 24px;
 }
+
+/* تسمية الفريق تحت الرقم: لون واضح لا يُورَّث داكناً */
+body.live-mode .hint span{color:#e3ebf4}
