@@ -2004,6 +2004,11 @@
     const sy = window.innerHeight / H;
     const s = live ? Math.max(sx, sy) : Math.min(sx, sy);
     document.documentElement.style.setProperty('--s', s);
+    /* --edge: كم بكسل من يمين ويسار المسرح يُقصّ عند ملء الشاشة.
+       نُدخل عناصر الواجهة الطرفية بهذا المقدار حتى لا يُقطع أي نص. */
+    const shownW = window.innerWidth / s;
+    const edge = live ? Math.max(0, (W - shownW) / 2) : 0;
+    document.documentElement.style.setProperty('--edge', edge.toFixed(1) + 'px');
   }
   window.addEventListener('resize', fit);
 

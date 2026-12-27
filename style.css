@@ -252,3 +252,21 @@ html,body{margin:0;padding:0;height:100%;background:#05080d;overflow:hidden;font
 body.live-mode #demoBtn,
 body.live-mode #panelLink,
 body.live-mode #soundBtn { display: none !important; }
+
+/* ==================================================================
+   وضع المشاهد: ملء الشاشة يقصّ حواف المسرح أفقياً على الجوالات الطويلة.
+   --edge يحسبه fit() في game.js (بكسل من كل جهة)، ونُدخل به كل عنصر
+   طرفي حتى يبقى كامل النص داخل المنطقة الظاهرة.
+   ================================================================== */
+:root{--edge:0px}
+
+body.live-mode #hud{padding-left:calc(24px + var(--edge));padding-right:calc(24px + var(--edge))}
+body.live-mode #joinHints{padding-left:calc(30px + var(--edge));padding-right:calc(30px + var(--edge))}
+body.live-mode #giftBar{right:calc(18px + var(--edge))}
+body.live-mode #feed{left:calc(26px + var(--edge))}
+body.live-mode #cta{left:calc(36px + var(--edge));right:calc(250px + var(--edge))}
+body.live-mode #commentary{left:calc(36px + var(--edge));right:calc(250px + var(--edge))}
+body.live-mode #liveBadge{left:calc(26px + var(--edge))}
+body.live-mode #supporters{padding-left:calc(26px + var(--edge));padding-right:calc(26px + var(--edge))}
+body.live-mode #bottomBar{padding-left:calc(30px + var(--edge));padding-right:calc(30px + var(--edge))}
+body.live-mode .result-card{width:calc(100% - 2 * var(--edge) - 48px);max-width:900px}
