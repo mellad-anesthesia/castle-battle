@@ -286,3 +286,9 @@ body.live-mode .hint b{font-size:32px}
 body.live-mode .hint span{font-size:22px;opacity:.95;font-weight:800}
 /* الشريط المتحرك ينزل تحت بطاقة الشرح */
 body.live-mode #commentary{top:680px}
+
+/* بطاقة الشرح: ثلاثة أسطر قصيرة بخط أكبر، كل سطر واضح */
+body.live-mode #cta{
+  font-size:28px;line-height:1.38;white-space:pre-line;
+  min-height:0;padding:14px 24px;
+}
