@@ -113,6 +113,12 @@
     bigGift: 1000,
     cta: true,
     ctaText: 'اكتب ١ أو ٢ للانضمام — وأرسل هديتك للقضاء على العدو',
+    voice: true,          // نطق السطور
+    voiceMuted: false,    // كتم الصوت فقط (الشريط يبقى)
+    voiceVolume: 1,
+    voiceRate: 1.12,
+    voicePitch: 1.05,
+    duck: true,           // خفض المؤثرات أثناء النطق
     lines: DEFAULT_LINES
   };
 
@@ -191,6 +197,97 @@
       .replace(/\{amount\}/g, vars.amount != null ? arNum(vars.amount) : '');
   }
 
+
+  /* ------------------------------------------------------------- الصوت */
+  /* نطق السطور بصوت المتصفح، مع تفضيل صوت عربي: ar-SA ثم ar-EG ثم ar-IQ */
+  const VOICE_ORDER = ['ar-sa', 'ar-eg', 'ar-iq'];
+  const Voice = {
+    synth: (typeof window !== 'undefined' && window.speechSynthesis) ? window.speechSynthesis : null,
+    voice: null,
+    tried: false,
+    speaking: false,
+    pending: null,
+    timer: null,
+
+    list() {
+      if (!this.synth || !this.synth.getVoices) return [];
+      try { return this.synth.getVoices() || []; } catch (e) { return []; }
+    },
+    pick() {
+      this.tried = true;
+      const vs = this.list();
+      let best = null, bestRank = 99;
+      for (let i = 0; i < vs.length; i++) {
+        const lang = String(vs[i].lang || '').toLowerCase().replace('_', '-');
+        if (lang.indexOf('ar') !== 0) continue;
+        let rank = VOICE_ORDER.indexOf(lang);
+        if (rank < 0) rank = 3;                       // أي صوت عربي آخر
+        if (rank < bestRank) { bestRank = rank; best = vs[i]; }
+      }
+      this.voice = best;
+      return best;
+    },
+    info() {
+      if (!this.synth) return { supported: false, arabic: false, name: '', lang: '', count: 0 };
+      if (!this.tried || !this.voice) this.pick();
+      const v = this.voice;
+      return {
+        supported: true, arabic: !!v, name: v ? v.name : '', lang: v ? v.lang : '',
+        count: this.list().length
+      };
+    },
+    duck(on) {
+      if (!cfg.duck) return;
+      if (global.Battle && global.Battle.duckAudio) global.Battle.duckAudio(on ? 0.4 : 1);
+    },
+    stop() {
+      this.pending = null;
+      if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+      if (this.synth) { try { this.synth.cancel(); } catch (e) {} }
+      if (this.speaking) { this.speaking = false; this.duck(false); }
+    },
+    /* urgent = السطر قطع السطر الذي قبله، فنقطع النطق أيضاً */
+    say(text, urgent) {
+      if (!cfg.enabled || !cfg.voice || cfg.voiceMuted || !this.synth) return false;
+      if (!this.voice && !this.pick()) return false;   // لا يوجد صوت عربي على الجهاز
+      if (this.speaking) {
+        if (!urgent) { this.pending = text; return false; }
+        this.stop();
+      }
+      const synth = this.synth;
+      let u;
+      try { u = new SpeechSynthesisUtterance(text); } catch (e) { return false; }
+      try { u.voice = this.voice; } catch (e) { /* بعض المتصفحات ترفض كائن الصوت */ }
+      u.lang = this.voice.lang || 'ar-SA';
+      u.rate = Math.min(2, Math.max(0.5, Number(cfg.voiceRate) || 1.12));
+      u.pitch = Math.min(2, Math.max(0, Number(cfg.voicePitch) || 1.05));
+      u.volume = Math.min(1, Math.max(0, cfg.voiceVolume == null ? 1 : Number(cfg.voiceVolume)));
+      const self = this;
+      u.onstart = function () { self.speaking = true; self.duck(true); };
+      const done = function () {
+        self.speaking = false;
+        self.duck(false);
+        if (self.timer) { clearTimeout(self.timer); self.timer = null; }
+        const nx = self.pending; self.pending = null;
+        if (nx) self.say(nx, false);
+      };
+      u.onend = done;
+      u.onerror = done;
+      try { synth.speak(u); } catch (e) { return false; }
+      // شبكة أمان: بعض المتصفحات لا تُطلق onend
+      const est = Math.max(1200, Math.min(9000, text.length * 95));
+      if (this.timer) clearTimeout(this.timer);
+      this.timer = setTimeout(function () { if (self.speaking) done(); }, est);
+      return true;
+    },
+    sample() {
+      return 'القلعة الحمراء باقي ٢٠ بالمئة… وين أنصارها؟';
+    }
+  };
+  if (Voice.synth && Voice.synth.addEventListener) {
+    Voice.synth.addEventListener('voiceschanged', function () { Voice.pick(); });
+  }
+
   /* ------------------------------------------------------------- العرض */
   function mount() {
     if (mounted) return;
@@ -220,7 +317,7 @@
     ctaEl.classList.toggle('hidden', !cfg.cta || cfg.muted || !cfg.enabled);
   }
 
-  function showNow(text, team, prio) {
+  function showNow(text, team, prio, preempt) {
     if (!banner) return;
     bannerText.textContent = text;
     bannerText.className = 'cb ' + (TEAM_CLASS[team] || 'cn');
@@ -234,6 +331,7 @@
     bannerText.style.fontSize = (len > 92 ? 36 : len > 66 ? 42 : len > 44 ? 48 : 54) + 'px';
     cur = { text: text, team: team, prio: prio || 1, started: performance.now(), until: performance.now() + cfg.duration * 1000 };
     postBus(text);
+    Voice.say(text, !!preempt);
   }
 
   function hideNow() {
@@ -256,7 +354,7 @@
     const now = performance.now();
     if (!cur) { showNow(text, team, prio); return true; }
     if (prio > (cur.prio || 1) && now - cur.started >= PREEMPT_AFTER) {
-      showNow(text, team, prio);
+      showNow(text, team, prio, true);
       return true;
     }
     if (queue.some((q) => q.text === text)) return false;
@@ -379,6 +477,7 @@
       lastLeader = 0;
       roundStartedAt = performance.now();
       queue.length = 0;
+      Voice.stop();
       if (cur) { cur = null; hideNow(); }
       return;
     }
@@ -410,6 +509,7 @@
       if (!Array.isArray(cfg.lines[k]) || !cfg.lines[k].length) cfg.lines[k] = DEFAULT_LINES[k].slice();
     });
     if (persist !== false) save(cfg);
+    if (!cfg.enabled || !cfg.voice || cfg.voiceMuted) Voice.stop();
     applyCta();
     if (cur) cur.until = performance.now() + cfg.duration * 1000;
     return cfg;
@@ -425,6 +525,9 @@
     /* للتجربة من اللوحة أو من وحدة التحكم */
     test: (id, vars) => { lastFire[id] = 0; firedRound[id] = false; return fire(id, vars || { team: 2 }); },
     current: () => (cur ? cur.text : null),
+    voiceInfo: () => Voice.info(),
+    speakTest: (text) => Voice.say(text || Voice.sample(), true),
+    stopVoice: () => Voice.stop(),
     _poll: poll
   };
 })(window);

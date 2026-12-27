@@ -125,6 +125,12 @@ Battle.attachSource(new TikTokSource({ room: 'tarikh_bibasat1' }));
 نقطة الوصل مع اللعبة: `Battle.onEvent(fn)` تُعطي الأحداث (`gift`, `strike`, `impact`, `result`, `roundStart`)،
 و`Battle.getState()` تُعطي حالة الجولة. أمر اللوحة `control:setCommentary` يحدّث الإعدادات مباشرة.
 
+## صوت التعليق
+
+`commentary.js` ينطق السطور عبر `speechSynthesis` بصوت عربي (ar-SA ثم ar-EG ثم ar-IQ ثم أي ar)،
+واحد في كل مرة، والسطر العاجل يقطع النطق. أثناء النطق تُخفَّض المؤثرات عبر `Battle.duckAudio()`.
+الإعدادات: `voice`, `voiceMuted`, `voiceVolume`, `voiceRate`, `voicePitch`, `duck`.
+
 ## الأصوات
 
 `sfx/gift|clash|hit|win|join.mp3` — مؤثرات قصيرة (0.2–1.5 ثانية) **مولّدة رقمياً لهذا المشروع**،

@@ -156,6 +156,18 @@ td input,td select{width:100%;padding:6px 8px;font-size:14px}
     <div class="row">
       <input id="cmCtaText" style="flex:1" placeholder="نص شريط التعليمات">
     </div>
+    <div class="row">
+      <button class="btn green" id="cmVoiceToggle">🔈 صوت التعليق شغّال</button>
+      <label for="cmVol">الصوت</label>
+      <input id="cmVol" type="range" min="0" max="1" step="0.05" style="width:110px">
+      <label for="cmRate">السرعة</label>
+      <input id="cmRate" type="range" min="0.7" max="1.6" step="0.02" style="width:110px">
+      <label for="cmPitch">النغمة</label>
+      <input id="cmPitch" type="range" min="0.6" max="1.6" step="0.02" style="width:110px">
+      <button class="btn ghost" id="cmVoiceTest">🎙 جرّب الصوت</button>
+    </div>
+    <div class="warnbar" id="cmVoiceWarn" hidden><span class="txt"></span></div>
+    <div class="note" id="cmVoiceState"></div>
     <div id="cmList"></div>
     <div class="row" style="margin-top:12px">
       <button class="btn gold" id="cmSave">💾 حفظ وإرسال للعبة</button>
@@ -507,6 +519,74 @@ $('cmReset').addEventListener('click', () => {
 });
 
 renderCm();
+
+/* ---------------- صوت التعليق ---------------- */
+const NO_AR_TEXT = 'هذا الجهاز ما بيه صوت عربي مثبّت، فالتعليق راح يظهر مكتوباً بدون نطق. ' +
+  'الحل: أندرويد — الإعدادات ← النظام ← اللغة والإدخال ← إخراج النص إلى كلام ← تثبيت صوت عربي ' +
+  '(Google TTS) واختيار العربية. آيفون — الإعدادات ← إمكانية الوصول ← المحتوى المنطوق ← الأصوات ← العربية. ' +
+  'ويندوز — الإعدادات ← الوقت واللغة ← الكلام ← إضافة أصوات. بعد التثبيت أعد تحميل الصفحة.';
+
+function cmVoiceUI() {
+  const off = !!cm.voiceMuted || !cm.voice;
+  const btn = $('cmVoiceToggle');
+  btn.textContent = off ? '🔇 صوت التعليق مكتوم' : '🔈 صوت التعليق شغّال';
+  btn.classList.toggle('red', off);
+  btn.classList.toggle('green', !off);
+  $('cmVol').value = cm.voiceVolume == null ? 1 : cm.voiceVolume;
+  $('cmRate').value = cm.voiceRate == null ? 1.12 : cm.voiceRate;
+  $('cmPitch').value = cm.voicePitch == null ? 1.05 : cm.voicePitch;
+  checkVoice();
+}
+
+function checkVoice() {
+  const warn = $('cmVoiceWarn');
+  const st = $('cmVoiceState');
+  if (!window.TarikhCommentary || !TarikhCommentary.voiceInfo) { warn.hidden = true; return; }
+  const info = TarikhCommentary.voiceInfo();
+  if (!info.supported) {
+    warn.hidden = false;
+    warn.querySelector('.txt').textContent = 'هذا المتصفح ما يدعم النطق (speech synthesis)، فالتعليق راح يظهر مكتوباً فقط.';
+    st.textContent = '';
+    return;
+  }
+  if (!info.arabic) {
+    warn.hidden = false;
+    warn.querySelector('.txt').textContent = NO_AR_TEXT;
+    st.textContent = 'الأصوات المتوفرة على الجهاز: ' + (info.count || 0);
+    return;
+  }
+  warn.hidden = true;
+  st.textContent = 'الصوت المستخدم: ' + info.name + ' (' + info.lang + ')';
+}
+
+$('cmVoiceToggle').addEventListener('click', () => {
+  cm.voiceMuted = !(cm.voiceMuted || !cm.voice);
+  cm.voice = true;
+  try { localStorage.setItem(CM_KEY, JSON.stringify(cm)); } catch (e) {}
+  send({ t: 'control', cmd: 'setCommentary', payload: { config: cm } });
+  cmVoiceUI();
+  cmMark(false);
+});
+['cmVol', 'cmRate', 'cmPitch'].forEach((id) => {
+  $(id).addEventListener('input', () => {
+    cm.voiceVolume = Number($('cmVol').value);
+    cm.voiceRate = Number($('cmRate').value);
+    cm.voicePitch = Number($('cmPitch').value);
+    cmMark(true);
+  });
+  $(id).addEventListener('change', () => { cmSave(); cmVoiceUI(); });
+});
+$('cmVoiceTest').addEventListener('click', () => {
+  if (!window.TarikhCommentary) return;
+  TarikhCommentary.setConfig(cm, false);
+  TarikhCommentary.speakTest('القلعة الحمراء باقي ٢٠ بالمئة… وين أنصارها؟');
+  setTimeout(checkVoice, 400);
+});
+if (window.speechSynthesis && speechSynthesis.addEventListener) {
+  speechSynthesis.addEventListener('voiceschanged', () => setTimeout(checkVoice, 300));
+}
+cmVoiceUI();
+setTimeout(checkVoice, 600);
 
 /* ---------------- استقبال حالة اللعبة ---------------- */
 if (ch) {

@@ -134,7 +134,13 @@
       src.connect(g); g.connect(this.master);
       src.start(now);
     },
-    toggle() { this.muted = !this.muted; return this.muted; }
+    toggle() { this.muted = !this.muted; return this.muted; },
+    /* خفض المؤثرات مؤقتاً أثناء نطق التعليق حتى لا يتصادم الصوتان */
+    duck(factor) {
+      if (!this.master) return;
+      const f = factor == null ? 1 : factor;
+      this.master.gain.value = 0.75 * f;
+    }
   };
 
   /* ------------------------------------------------------------ 3) الحالة */
@@ -2044,6 +2050,7 @@
     gift: (user, giftId, team, coins) => handleGift({ user, giftId, team, coins }),
     setSpeed: (s) => { state.speed = clamp(Number(s) || 1, 0.5, 8); },
     setMapping: (m) => { state.mapping = m; saveMapping(m); renderGiftBar(); },
+    duckAudio: (f) => { try { Sfx.duck(f); } catch (e) { /* تجاهل */ } },
     onEvent(fn) { eventSinks.push(fn); return () => { const i = eventSinks.indexOf(fn); if (i >= 0) eventSinks.splice(i, 1); }; },
     castleHp: CASTLE_HP,
     debugResult() {
