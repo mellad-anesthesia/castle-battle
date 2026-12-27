@@ -1998,7 +1998,11 @@
 
   /* --------------------------------------------------- الشاشة والتكبير */
   function fit() {
-    const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    /* وضع المشاهد: نغطّي الشاشة كاملة (بلا حدود سوداء)؛ وضع المذيع: نحتويها كاملة */
+    const live = document.body.classList.contains('live-mode');
+    const sx = window.innerWidth / W;
+    const sy = window.innerHeight / H;
+    const s = live ? Math.max(sx, sy) : Math.min(sx, sy);
     document.documentElement.style.setProperty('--s', s);
   }
   window.addEventListener('resize', fit);

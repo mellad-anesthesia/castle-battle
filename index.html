@@ -185,6 +185,7 @@
   if (params.has('live') || params.has('room')) {
     /* وضع المشاهد: نُخفي كل أدوات المذيع (اللوحة، العرض التلقائي، الصوت) */
     document.body.classList.add('live-mode');
+    try { window.dispatchEvent(new Event('resize')); } catch (e) { /* تجاهل */ }
     window.__setLive({
       enabled: true,
       room: params.get('live') || params.get('room'),
