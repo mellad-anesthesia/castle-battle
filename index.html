@@ -183,6 +183,8 @@
      ?live=battleiq.live            ← يستخدم الإعدادات الافتراضية في live-config.js
      ?live=اسم&supa=https://x.supabase.co&key=المفتاح   ← إعدادات كاملة */
   if (params.has('live') || params.has('room')) {
+    /* وضع المشاهد: نُخفي كل أدوات المذيع (اللوحة، العرض التلقائي، الصوت) */
+    document.body.classList.add('live-mode');
     window.__setLive({
       enabled: true,
       room: params.get('live') || params.get('room'),

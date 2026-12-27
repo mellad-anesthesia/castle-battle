@@ -247,3 +247,8 @@ html,body{margin:0;padding:0;height:100%;background:#05080d;overflow:hidden;font
   70%{box-shadow:0 0 0 16px rgba(226,69,59,0)}
   100%{box-shadow:0 0 0 0 rgba(226,69,59,0)}
 }
+
+/* وضع المشاهد (?live=...): لا أدوات مذيع على الشاشة */
+body.live-mode #demoBtn,
+body.live-mode #panelLink,
+body.live-mode #soundBtn { display: none !important; }
