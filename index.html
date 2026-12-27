@@ -112,7 +112,7 @@
      في هذا الإصدار اللعبة تسمع الأحداث من لوحة التحكم (PanelSource).
      لاحقاً، عند ربط تيك توك، يكفي استبدال السطر التالي بمصدر جديد:
 
-        Battle.attachSource(new TikTokSource({ room: 'tarikh_bibasat1' }));
+        Battle.attachSource(new TikTokSource({ room: 'battleiq.live' }));
 
      المصدر الجديد يجب أن يمدّ LiveSource ويعطي: انضمام مشاهد، هدية، تعليق.
      التفاصيل في live-source.js و README.md.
@@ -180,7 +180,7 @@
   window.__stopLive = stopLive;
 
   /* تشغيل البث من رابط الصفحة مباشرة (يفيد مصدر المتصفح في OBS):
-     ?live=tarikh_bibasat1            ← يستخدم الإعدادات الافتراضية في live-config.js
+     ?live=battleiq.live            ← يستخدم الإعدادات الافتراضية في live-config.js
      ?live=اسم&supa=https://x.supabase.co&key=المفتاح   ← إعدادات كاملة */
   if (params.has('live') || params.has('room')) {
     window.__setLive({
